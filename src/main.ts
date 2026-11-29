@@ -55,9 +55,10 @@ import { EndOfGameMenuSystem } from './game/systems/menuSystems/EndOfGameMenuSys
 import { InbetweenLevelsMenuRenderer } from './deviceOutput/graphics/gameState/ui/InbetweenLevelsMenuRenderer';
 import { EndOfGameMenuRenderer } from './deviceOutput/graphics/gameState/ui/EndOfGameMenuRenderer';
 import { PacejkaWheelForceComputer } from './game/systems/CarSystems/drivingPhysicsSystem/drivingPhysicsComputer/wheelForce/PacejkaWheelForceComputer';
-import { PACEJKA_LONGITUDINAL, PACEJKA_LATERAL, COLLISION_CONFIG } from '@/game/config/carPhysicsConstants';
-import { SimpleCarCollisionComputer } from './game/systems/CarSystems/carCollisionSystem/simpleCollisionComputer/SimpleCarCollisionComputer';
-import { CarCollisionSystem } from './game/systems/CarSystems/carCollisionSystem/CarCollisionSystem';
+import { PACEJKA_LONGITUDINAL, PACEJKA_LATERAL } from '@/game/config/carPhysicsConstants';
+import { COLLISION_CONFIG } from '@/game/config/collisionConstants';
+import { SimpleCollisionComputer } from './game/systems/CollisionSystem/simpleCollisionComputer/SimpleCollisionComputer';
+import { CollisionSystem } from './game/systems/CollisionSystem/CollisionSystem';
 import { WeaponSpawnSystem } from './game/systems/WeaponSystems/WeaponSpawnSystem/WeaponSpawnSystem';
 import { WeaponPickupSystem } from './game/systems/WeaponSystems/WeaponPickupSystem';
 import { WeaponDropSystem } from './game/systems/WeaponSystems/WeaponDropSystem';
@@ -124,7 +125,7 @@ const carControlSystem = new CarControlSystem(
 // GAMESTATE UPDATE SYSTEMS: systems update gamestate in series and emit events
 const pacejkaModel = new PacejkaWheelForceComputer(PACEJKA_LONGITUDINAL, PACEJKA_LATERAL);
 const simpleModel = new SimpleLocalWheelForceComputer();
-const carCollisionComputer = new SimpleCarCollisionComputer(COLLISION_CONFIG);
+const collisionComputer = new SimpleCollisionComputer(COLLISION_CONFIG);
 const systems = [
     new IntroMenuSystem(),
     new StartMenuSystem(),
@@ -140,7 +141,7 @@ const systems = [
     new FrontWheelEntitySteeringSystem(),
     new DrivingPhysicsSystem(new DrivingPhysicsComputer(pacejkaModel)),
     new CarouselRotationSystem(),
-    new CarCollisionSystem(carCollisionComputer),
+    new CollisionSystem(collisionComputer),
     new CarouselCollisionSystem(),
     new BoostSystem(),
     new MovementSystem(),

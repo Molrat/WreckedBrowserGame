@@ -8,7 +8,7 @@ export type GameEvent =
 	| { type: 'OutOfAmmo'; position: Vector2; color: string }
 	| { type: 'ProjectileFired'; projectileType: ProjectileType; position: Vector2 }
 	| { type: 'HitByProjectile'; projectileType: ProjectileType; position: Vector2; color: string; damage: number }
-	| { type: 'CarCollision'; position: Vector2; impulseMagnitude: number }
+	| { type: 'Collision'; position: Vector2; impulseMagnitude: number }
 	| { type: 'WeaponPickup'; position: Vector2 }
 	| { type: 'CountdownTick'; step: number }
 	| { type: 'MissileLockOn'; missileId: string; targetId: string }

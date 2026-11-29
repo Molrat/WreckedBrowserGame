@@ -1,5 +1,4 @@
 import { PacejkaCoefficients } from "../systems/CarSystems/drivingPhysicsSystem/drivingPhysicsComputer/wheelForce/PacejkaCoefficients";
-import { CollisionConfig } from "../systems/CarSystems/carCollisionSystem/simpleCollisionComputer/SimpleCarCollisionComputer";
 
 export const CAR_PHYSICS = {
   mass: 1000,
@@ -15,12 +14,6 @@ export const CAR_PHYSICS = {
   tireStiffness: 200000,       // 
   tireMu: 3.5,                 // friction coefficient
   airDragCoefficient: 3.0,     // used with v² - gives ~200 km/h top speed
-};
-
-export const COLLISION_CONFIG: CollisionConfig = {
-  restitution: 0.3,           // 0 = inelastic, 1 = elastic (0.3 = some energy loss)
-  friction: 0.6,              // tangential friction at contact point (produces spin)
-  damagePerMps: 0.1,          // damage per m/s relative velocity
 };
 
 export const PACEJKA_LONGITUDINAL: PacejkaCoefficients = {

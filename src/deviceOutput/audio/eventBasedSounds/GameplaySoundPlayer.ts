@@ -9,7 +9,7 @@ export class GameplaySoundPlayer implements ISoundPlayer {
 
   play(events: GameEvent[]): void {
     for (const ev of events) {
-      if (ev.type === 'CarCollision') {
+      if (ev.type === 'Collision') {
         this.playCollision(ev.impulseMagnitude);
       } else if (ev.type === 'WeaponPickup') {
         this.playMount(0.5);

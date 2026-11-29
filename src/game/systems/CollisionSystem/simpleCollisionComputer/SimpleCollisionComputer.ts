@@ -1,7 +1,7 @@
 import { Vector2, dotProduct, scale, add, perpendicular, length, subtract, rotate } from "@/math/Vector2";
-import { ICarCollisionComputer } from "../ICarCollisionComputer";
+import { ICollisionComputer } from "../ICollisionComputer";
 import { CollisionResult } from "../CollisionResult";
-import { ICollidableCar } from "@/game/queries/CollidableCar/ICollidableCar";
+import { ICollidable } from "@/game/queries/Collidable/ICollidable";
 import { detectPolygonCollision } from "@/math/collision/detectPolygonCollision";
 import { CollisionManifold } from "@/math/collision/CollisionManifold";
 import { transformPolygonToWorld } from "@/math/collision/transformPolygon";
@@ -12,33 +12,33 @@ export interface CollisionConfig {
   damagePerMps: number;     // damage per m/s relative velocity
 };
 
-export class SimpleCarCollisionComputer implements ICarCollisionComputer {
+export class SimpleCollisionComputer implements ICollisionComputer {
   constructor(private config: CollisionConfig) {}
 
-  detectCollision(carA: ICollidableCar, carB: ICollidableCar): CollisionManifold | null {
-    const polygonA = transformPolygonToWorld(carA.shape, carA.position, carA.orientation);
-    const polygonB = transformPolygonToWorld(carB.shape, carB.position, carB.orientation);
+  detectCollision(a: ICollidable, b: ICollidable): CollisionManifold | null {
+    const polygonA = transformPolygonToWorld(a.shape, a.position, a.orientation);
+    const polygonB = transformPolygonToWorld(b.shape, b.position, b.orientation);
     return detectPolygonCollision(polygonA, polygonB);
   }
 
-  resolveCollision(carA: ICollidableCar, carB: ICollidableCar, m: CollisionManifold): CollisionResult | null {
-    const rA = subtract(m.contactPoint, carA.position);
-    const rB = subtract(m.contactPoint, carB.position);
+  resolveCollision(a: ICollidable, b: ICollidable, m: CollisionManifold): CollisionResult | null {
+    const rA = subtract(m.contactPoint, a.position);
+    const rB = subtract(m.contactPoint, b.position);
 
-    const vA = add(carA.velocity, scale(perpendicular(rA), carA.angularVelocity));
-    const vB = add(carB.velocity, scale(perpendicular(rB), carB.angularVelocity));
+    const vA = add(a.velocity, scale(perpendicular(rA), a.angularVelocity));
+    const vB = add(b.velocity, scale(perpendicular(rB), b.angularVelocity));
     const relVel = subtract(vA, vB);
     const velAlongNormal = dotProduct(relVel, m.normal);
 
     if (velAlongNormal > 0) return null;
 
-    const IA = carA.momentOfInertia;
-    const IB = carB.momentOfInertia;
+    const IA = a.momentOfInertia;
+    const IB = b.momentOfInertia;
 
     // Normal impulse
     const rAxN = rA.x * m.normal.y - rA.y * m.normal.x;
     const rBxN = rB.x * m.normal.y - rB.y * m.normal.x;
-    const invMassN = 1 / carA.mass + 1 / carB.mass + (rAxN * rAxN) / IA + (rBxN * rBxN) / IB;
+    const invMassN = 1 / a.mass + 1 / b.mass + (rAxN * rAxN) / IA + (rBxN * rBxN) / IB;
     const jN = -(1 + this.config.restitution) * velAlongNormal / invMassN;
 
     // Tangential (friction) impulse
@@ -46,22 +46,22 @@ export class SimpleCarCollisionComputer implements ICarCollisionComputer {
     const velAlongTangent = dotProduct(relVel, tangent);
     const rAxT = rA.x * tangent.y - rA.y * tangent.x;
     const rBxT = rB.x * tangent.y - rB.y * tangent.x;
-    const invMassT = 1 / carA.mass + 1 / carB.mass + (rAxT * rAxT) / IA + (rBxT * rBxT) / IB;
+    const invMassT = 1 / a.mass + 1 / b.mass + (rAxT * rAxT) / IA + (rBxT * rBxT) / IB;
     let jT = -velAlongTangent / invMassT;
     const maxFriction = this.config.friction * Math.abs(jN);
     jT = Math.max(-maxFriction, Math.min(maxFriction, jT));
 
     const totalImpulse = add(scale(m.normal, jN), scale(tangent, jT));
-    const localA = rotate(rA, -carA.orientation);
-    const localB = rotate(rB, -carB.orientation);
+    const localA = rotate(rA, -a.orientation);
+    const localB = rotate(rB, -b.orientation);
 
     return {
       impulseOnA: totalImpulse,
       impulseOnB: scale(totalImpulse, -1),
       contactPointLocalA: localA,
       contactPointLocalB: localB,
-      carADamage: length(relVel) * this.config.damagePerMps,
-      carBDamage: length(relVel) * this.config.damagePerMps,
+      damageA: length(relVel) * this.config.damagePerMps,
+      damageB: length(relVel) * this.config.damagePerMps,
     };
   }
 }

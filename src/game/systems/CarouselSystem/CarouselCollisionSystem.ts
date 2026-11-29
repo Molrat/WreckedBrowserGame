@@ -3,8 +3,8 @@ import type { GameState } from '@/game/state/GameState';
 import type { EventBus } from '@/game/events/EventBus';
 import { isCarousel } from '@/game/queries/Carousel/isCarousel';
 import type { ICarousel } from '@/game/queries/Carousel/ICarousel';
-import { isCollidableCar } from '@/game/queries/CollidableCar/isCollidableCar';
-import type { ICollidableCar } from '@/game/queries/CollidableCar/ICollidableCar';
+import { isCollidable } from '@/game/queries/Collidable/isCollidable';
+import type { ICollidable } from '@/game/queries/Collidable/ICollidable';
 import { detectPolygonCollision } from '@/math/collision/detectPolygonCollision';
 import { transformPolygonToWorld } from '@/math/collision/transformPolygon';
 import { subtract, dotProduct, scale, rotate } from '@/math/Vector2';
@@ -14,7 +14,7 @@ const RESTITUTION = 0.4;
 export class CarouselCollisionSystem implements ISystem {
   update(state: GameState, _eventBus: EventBus, _dt: number): void {
     const carousels = state.entities.filter(isCarousel);
-    const cars = state.entities.filter(isCollidableCar);
+    const cars = state.entities.filter(isCollidable);
     for (const carousel of carousels) {
       for (const car of cars) {
         this.handlePair(carousel, car);
@@ -22,7 +22,7 @@ export class CarouselCollisionSystem implements ISystem {
     }
   }
 
-  private handlePair(carousel: ICarousel, car: ICollidableCar): void {
+  private handlePair(carousel: ICarousel, car: ICollidable): void {
     const carouselPoly = transformPolygonToWorld(carousel.shape, carousel.position, carousel.orientation);
     const carPoly = transformPolygonToWorld(car.shape, car.position, car.orientation);
     const manifold = detectPolygonCollision(carouselPoly, carPoly);

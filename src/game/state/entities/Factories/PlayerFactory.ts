@@ -25,6 +25,8 @@ export class PlayerFactory {
       // Damageable
       health: 100,
       maxHealth: 100,
+      // Solid
+      solid: true,
       // Renderable - simple car polygon (meters, oriented forward=right, 0° = +X)
       shape: CAR_SHAPE.map(v => ({ ...v })),
       fillColor: CAR_FILL_COLOR,
