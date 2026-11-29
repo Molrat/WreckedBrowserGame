@@ -34,6 +34,18 @@ export class PacejkaWheelForceComputer implements ILocalWheelForceComputer {
     return { slipRatio, slipAngle };
   }
 
+  // Simplified Pacejka "Magic Formula": F = mu * N * sin(C * atan(Bx - E*(Bx - atan(Bx))))
+  //
+  //  B (Stiffness) – Controls the initial slope of the curve.
+  //                   Higher B → force builds faster at small slip values (stiffer response).
+  //  C (Shape)     – Stretches/compresses the curve along the slip axis.
+  //                   Determines the overall shape and where the peak force occurs.
+  //                   Typical values: ~1.3 (lat) to ~1.65 (long).
+  //  E (Curvature) – Adjusts the bend near the peak and the tail beyond it.
+  //                   E < 1 widens the peak; E > 1 sharpens it and lets force drop off faster.
+  //                   Negative E pushes the peak further out along the slip axis.
+  //  mu            – Friction coefficient, scales the entire curve vertically.
+  //  normalForce   – Vertical load on the tire, also scales the curve vertically.
   private pacejkaFormula(slip: number, c: PacejkaCoefficients, mu: number, normalForce: number): number {
     const Bx = c.B * slip;
     const inner = Bx - c.E * (Bx - Math.atan(Bx));

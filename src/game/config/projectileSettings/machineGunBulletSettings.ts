@@ -22,7 +22,7 @@ export const machineGunBulletSettings: ProjectileSettings = {
   borderColor: '#ffff00',
   depth: 5,
   damage: 4,
-  impulseMagnitude: 3000,
+  impulseMagnitude: 2000,
   lifetime: 5,
   recoil: 0,
   destroyOnHit: true,

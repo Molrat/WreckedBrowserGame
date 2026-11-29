@@ -27,7 +27,7 @@ export const mineSettings: ProjectileSettings = {
   borderColor: '#ff00ff',
   depth: 1,
   damage: 25,
-  impulseMagnitude: 20000,
+  impulseMagnitude: 10000,
   lifetime: 30,
   recoil: 0,
   destroyOnHit: true,

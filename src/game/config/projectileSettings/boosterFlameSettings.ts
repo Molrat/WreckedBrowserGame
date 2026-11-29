@@ -23,7 +23,7 @@ export const boosterFlameSettings: ProjectileSettings = {
   damage: 0,
   impulseMagnitude: 0,
   lifetime: 0.15,
-  recoil: 6000,
+  recoil: 3000,
   destroyOnHit: true,
   fades: true,
   angularSpeed: 0,

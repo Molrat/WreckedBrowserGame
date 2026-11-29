@@ -1,7 +1,7 @@
 import { PacejkaCoefficients } from "../systems/CarSystems/drivingPhysicsSystem/drivingPhysicsComputer/wheelForce/PacejkaCoefficients";
 
 export const CAR_PHYSICS = {
-  mass: 1000,
+  mass: 700,
   momentOfInertiaRelativeToMass: 2,       // kg·m² (box approximation)
   lengthToFrontAxle: 1.25,    // m from center
   lengthToRearAxle: 1.25,     // m from center
@@ -9,7 +9,7 @@ export const CAR_PHYSICS = {
   wheelRadius: 0.3,           // m
   maxSteeringAngle: Math.PI / 6, // rad (30°)
 
-  engineForce: 14000,           // N (AWD)
+  engineForce: 12000,           // N (AWD)
   brakeForce: 15000,           // N
   tireStiffness: 200000,       // 
   tireMu: 3.5,                 // friction coefficient
