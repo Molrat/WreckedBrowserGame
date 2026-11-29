@@ -1,4 +1,4 @@
-import { EventBus } from "@/game/events/EventBus";
+import type { EventBus } from '@/engine/core/EventBus';
 import { isCollidable } from "@/game/queries/Collidable/isCollidable";
 import { ICollidable } from "@/game/queries/Collidable/ICollidable";
 import { isDamageable } from "@/game/queries/Damageable/isDamageable";
@@ -7,16 +7,16 @@ import { isKinematic } from "@/game/queries/Kinematic/isKinematic";
 import { ICollisionComputer } from "./ICollisionComputer";
 import { CollisionBody } from "./CollisionBody";
 import { CollisionResult } from "./CollisionResult";
-import { ISystem } from "@/game/systems/ISystem";
+import type { ISystem } from '@/engine/core/ISystem';
 import { length } from "@/math/Vector2";
-import type { GameState } from "@/game/state/GameState";
+import type { EngineState } from '@/engine/core/EngineState';
 
 type Collider = { entity: ICollidable; body: CollisionBody };
 
 export class CollisionSystem implements ISystem {
   constructor(private collisionComputer: ICollisionComputer) {}
 
-  update(state: GameState, eventBus: EventBus, dt: number): void {
+  update(state: EngineState, eventBus: EventBus, dt: number): void {
     const colliders = state.entities.filter(isCollidable).map(toCollider);
     for (let i = 0; i < colliders.length; i++) {
       for (let j = i + 1; j < colliders.length; j++) {

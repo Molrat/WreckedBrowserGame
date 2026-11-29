@@ -1,6 +1,6 @@
-import { ISystem } from "@/game/systems/ISystem";
-import { GameState } from "@/game/state/GameState";
-import { EventBus } from "@/game/events/EventBus";
+import type { ISystem } from '@/engine/core/ISystem';
+import type { EngineState } from '@/engine/core/EngineState';
+import type { EventBus } from '@/engine/core/EventBus';
 import { isWeaponCarrier } from "@/game/queries/WeaponCarrier/isWeaponCarrier";
 import { IWeaponCarrier } from "@/game/queries/WeaponCarrier/IWeaponCarrier";
 import { isWeapon } from "@/game/queries/Weapon/isWeapon";
@@ -9,8 +9,7 @@ import { Identifiable } from "@/game/state/components/Identifiable";
 import { add, rotate } from "@/math/Vector2";
 
 export class WeaponDropSystem implements ISystem {
-  update(state: GameState, eventBus: EventBus, _dt: number): void {
-    if (state.ui.openMenu !== null) return;
+  update(state: EngineState, eventBus: EventBus, _dt: number): void {
     const carriers = state.entities.filter(isWeaponCarrier);
     const weapons = state.entities.filter(isWeapon);
 
@@ -23,7 +22,7 @@ export class WeaponDropSystem implements ISystem {
   }
 
   private dropWeapon(
-    state: GameState,
+    state: EngineState,
     eventBus: EventBus,
     weapon: Identifiable & IWeapon,
     carrier: IWeaponCarrier

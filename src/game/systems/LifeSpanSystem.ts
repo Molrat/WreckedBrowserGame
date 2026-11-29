@@ -1,12 +1,11 @@
-import { ISystem } from "@/game/systems/ISystem";
-import { GameState } from "@/game/state/GameState";
-import { EventBus } from "@/game/events/EventBus";
+import type { ISystem } from '@/engine/core/ISystem';
+import type { EngineState } from '@/engine/core/EngineState';
+import type { EventBus } from '@/engine/core/EventBus';
 import { isWithLifeSpan } from "@/game/queries/WithLifeSpan/isWithLifeSpan";
 import { ILifeSpanParams } from "@/game/queries/WithLifeSpan/ILifeSpanParams";
 
 export class LifeSpanSystem implements ISystem {
-  update(state: GameState, _eventBus: EventBus, dt: number): void {
-    if (state.ui.openMenu !== null) return;
+  update(state: EngineState, _eventBus: EventBus, dt: number): void {
     const projectiles = state.entities.filter(isWithLifeSpan);
     const toRemove: string[] = [];
 

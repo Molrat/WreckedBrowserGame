@@ -16,6 +16,8 @@ const projectileSettingsMap: Record<ProjectileType, ProjectileSettings> = {
   boosterFlame: boosterFlameSettings,
 };
 
-export function getProjectileSettings(type: ProjectileType): ProjectileSettings {
-  return projectileSettingsMap[type];
+export function getProjectileSettings(type: string): ProjectileSettings {
+  const settings = (projectileSettingsMap as Record<string, ProjectileSettings>)[type];
+  if (!settings) throw new Error(`Unknown projectile type: ${type}`);
+  return settings;
 }

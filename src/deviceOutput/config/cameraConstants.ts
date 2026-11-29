@@ -1,4 +1,4 @@
-import { ICameraConfig } from "../render/ICameraConfig";
+import { ICameraConfig } from "../graphics/ICameraConfig";
 
 export const CAMERA_CONSTANTS: ICameraConfig = {
   marginMeters: 100,

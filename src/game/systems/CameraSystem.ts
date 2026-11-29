@@ -1,8 +1,8 @@
-import { EventBus } from '@/game/events/EventBus';
-import { ISystem } from '@/game/systems/ISystem';
-import type { GameState } from '@/game/state/GameState';
-import { isControllablePositionable } from '@/game/queries/ControllablePositionable/isControllablePositionable';
-import type { IControllablePositionable } from '@/game/queries/ControllablePositionable/IControllablePositionable';
+import type { EventBus } from '@/engine/core/EventBus';
+import type { ISystem } from '@/engine/core/ISystem';
+import type { EngineState } from '@/engine/core/EngineState';
+import { isCameraTarget } from '@/game/queries/CameraTarget/isCameraTarget';
+import type { ICameraTarget } from '@/game/queries/CameraTarget/ICameraTarget';
 import type { ICameraConfig } from '@/deviceOutput/graphics/ICameraConfig';
 import type { Vector2 } from '@/math/Vector2';
 import { scale, normalize, angleToUnitVector, length, rotate, add, subtract } from '@/math/Vector2';
@@ -17,8 +17,8 @@ type CameraDebugEntity = Identifiable & Physical & { isCameraDebug: true };
 export class CameraSystem implements ISystem {
   constructor(private readonly config: ICameraConfig) {}
 
-  update(state: GameState, _eventBus: EventBus, dt: number): void {
-    const targets = state.entities.filter(isControllablePositionable);
+  update(state: EngineState, _eventBus: EventBus, dt: number): void {
+    const targets = state.entities.filter(isCameraTarget);
     if (targets.length === 0) return;
 
     const perTargetPoints = this.computeMarginPointsPerTarget(targets);
@@ -44,7 +44,7 @@ export class CameraSystem implements ISystem {
     //this.updateDebugEntities(state, targets, perTargetPoints);
   }
 
-  private computeMarginPointsPerTarget(targets: IControllablePositionable[]): Vector2[][] {
+  private computeMarginPointsPerTarget(targets: ICameraTarget[]): Vector2[][] {
     const m = this.config.marginMeters;
     const rearFrac = this.config.rearMarginFraction;
     const sideFrac = this.config.sideMarginFraction;
@@ -86,8 +86,8 @@ export class CameraSystem implements ISystem {
   }
 
   private updateDebugEntities(
-    state: GameState,
-    targets: IControllablePositionable[],
+    state: EngineState,
+    targets: ICameraTarget[],
     perTargetPoints: Vector2[][],
   ): void {
     state.entities = state.entities.filter(

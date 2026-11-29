@@ -1,12 +1,12 @@
-import type { GameState } from '@/game/state/GameState';
+import type { EngineState } from '@/engine/core/EngineState';
 import { isMovable } from '@/game/queries/Movable/isMovable';
 import { IMovable } from '@/game/queries/Movable/IMovable';
-import { ISystem } from '@/game/systems/ISystem';
-import { EventBus } from '@/game/events/EventBus';
+import type { ISystem } from '@/engine/core/ISystem';
+import type { EventBus } from '@/engine/core/EventBus';
 import { rotate } from '@/math/Vector2';
 
 export class MovementSystem implements ISystem {
-  update(state: GameState, eventBus: EventBus, dt: number) {
+  update(state: EngineState, eventBus: EventBus, dt: number) {
     const movableEntities = state.entities.filter(isMovable);
     for (const e of movableEntities) {
       this.applyImpulses(e);

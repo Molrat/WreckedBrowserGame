@@ -12,15 +12,21 @@ const weaponSoundKeys: Record<ProjectileType, { fire: string; impact: string }> 
   boosterFlame:     { fire: 'machine_gun_fire', impact: 'bullet_impact' },
 };
 
+function soundKeysFor(projectileType: string): { fire: string; impact: string } | undefined {
+  return (weaponSoundKeys as Record<string, { fire: string; impact: string }>)[projectileType];
+}
+
 export class WeaponSoundPlayer implements ISoundPlayer {
   constructor(private audioCache: AudioCache) {}
 
   play(events: GameEvent[]): void {
     for (const ev of events) {
       if (ev.type === 'ProjectileFired') {
-        this.playSound(weaponSoundKeys[ev.projectileType].fire);
+        const keys = soundKeysFor(ev.projectileType);
+        if (keys) this.playSound(keys.fire);
       } else if (ev.type === 'HitByProjectile') {
-        this.playSound(weaponSoundKeys[ev.projectileType].impact);
+        const keys = soundKeysFor(ev.projectileType);
+        if (keys) this.playSound(keys.impact);
       } else if (ev.type === 'MissileLockOn') {
         this.playSound('target_lock');
       }

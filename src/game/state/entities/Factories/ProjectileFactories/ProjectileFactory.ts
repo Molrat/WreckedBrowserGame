@@ -1,5 +1,4 @@
 import { IProjectileFactory } from "./IProjectileFactory";
-import { ProjectileType } from "@/game/state/components/ProjectileType";
 import { Vector2 } from "@/math/Vector2";
 import { FireResult } from "./FireResult";
 import { createProjectile } from "./createProjectile";
@@ -7,7 +6,7 @@ import { getProjectileSettings } from "@/game/config/projectileSettings/projecti
 
 export class ProjectileFactory implements IProjectileFactory {
   create(
-    type: ProjectileType,
+    type: string,
     position: Vector2,
     orientation: number,
     ownerId: string,

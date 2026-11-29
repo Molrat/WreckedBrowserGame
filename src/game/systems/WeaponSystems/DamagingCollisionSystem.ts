@@ -1,6 +1,6 @@
-import { ISystem } from "@/game/systems/ISystem";
-import { GameState } from "@/game/state/GameState";
-import { EventBus } from "@/game/events/EventBus";
+import type { ISystem } from '@/engine/core/ISystem';
+import type { EngineState } from '@/engine/core/EngineState';
+import type { EventBus } from '@/engine/core/EventBus';
 import { isDamagingPhysical } from "@/game/queries/DamagingPhysical/isDamagingPhysical";
 import { isDamageableMovable } from "@/game/queries/DamageableMovable/isDamageableMovable";
 import { IDamagingPhysical } from "@/game/queries/DamagingPhysical/IDamagingPhysical";
@@ -9,11 +9,12 @@ import { Identifiable } from "@/game/state/components/Identifiable";
 import { detectPolygonCollision } from "@/math/collision/detectPolygonCollision";
 import { transformPolygonToWorld } from "@/math/collision/transformPolygon";
 import { angleToUnitVector, scale, rotate, subtract, length, normalize } from "@/math/Vector2";
-import { SPIN_ON_HIT_MULTIPLIER } from "@/game/config/weaponConstants";
 
 export class DamagingCollisionSystem implements ISystem {
-  update(state: GameState, _eventBus: EventBus, _dt: number): void {
-    if (state.ui.openMenu !== null) return;
+  // spinOnHitMultiplier moves the hit point outward so hits cause more dramatic spins
+  constructor(private spinOnHitMultiplier: number = 1) {}
+
+  update(state: EngineState, _eventBus: EventBus, _dt: number): void {
     const damagers = state.entities.filter(isDamagingPhysical);
     const targets = state.entities.filter(isDamageableMovable);
     const toRemove: string[] = [];
@@ -60,7 +61,7 @@ export class DamagingCollisionSystem implements ISystem {
       subtract(manifold.contactPoint, target.position),
       -target.orientation
     );
-    const scaledContactLocal = scale(contactLocal, SPIN_ON_HIT_MULTIPLIER); // More dramatic spins!!
+    const scaledContactLocal = scale(contactLocal, this.spinOnHitMultiplier);
     target.impulses.push({ impulse, localContactPoint: scaledContactLocal });
     eventBus.emit({
       type: 'HitByProjectile',

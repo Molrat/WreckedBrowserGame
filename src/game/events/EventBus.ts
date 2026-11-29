@@ -1,15 +1,4 @@
-import { GameEvent } from "./eventTypes/GameEvent";
+import type { EventBus as EngineEventBus } from "@/engine/core/EventBus";
+import type { GameEvent } from "./eventTypes/GameEvent";
 
-export class EventBus {
-  private queue: GameEvent[] = [];
-
-  emit(event: GameEvent) {
-    this.queue.push(event);
-  }
-
-  drain(): GameEvent[] {
-    const events = this.queue;
-    this.queue = [];
-    return events;
-  }
-}
+export type EventBus = EngineEventBus<GameEvent>;

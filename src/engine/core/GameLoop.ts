@@ -1,31 +1,31 @@
-import { EventBus } from '@/game/events/EventBus';
-import { IRenderer} from '@/deviceOutput/graphics/IRenderer';
+import { EventQueue } from '@/engine/core/EventBus';
+import type { EngineState } from '@/engine/core/EngineState';
+import type { AnyEvent } from '@/engine/core/EngineEvent';
+import type { ISystem } from '@/engine/core/ISystem';
+import { IRenderer } from '@/deviceOutput/graphics/IRenderer';
 import { IScreenRenderer } from '@/deviceOutput/graphics/IScreenRenderer';
 import { IEffectRenderer } from '@/deviceOutput/graphics/effects/IEffectRenderer';
 import { ISoundPlayer } from '@/deviceOutput/audio/eventBasedSounds/ISoundPlayer';
-import { ISystem } from '@/game/systems/ISystem';
 import { IInputInjector } from '@/deviceInput/IInputInjector';
-import { GameState } from '@/game/state/GameState';
 import { ICameraRenderAPI } from '@/deviceOutput/graphics/common/ICameraRenderAPI';
 import { IScreenRenderAPI } from '@/deviceOutput/graphics/common/IScreenRenderAPI';
 import { IContinuousSoundPlayer } from '@/deviceOutput/audio/continuousSounds/IContinuousSoundPlayer';
 
-
-export class GameLoop {
+export class GameLoop<S extends EngineState, E extends AnyEvent> {
   private lastTime = 0;
 
   constructor(
     private cameraDraw: ICameraRenderAPI,
     private screenDraw: IScreenRenderAPI,
-    private gameState: GameState,
-    private eventBus: EventBus,
-    private inputInjectors: IInputInjector[],
-    private systems: ISystem[], 
-    private renderers: IRenderer[],
-    private screenRenderers: IScreenRenderer[], 
-    private effectRenderers: IEffectRenderer[], 
-    private soundPlayers: ISoundPlayer[],
-    private stateSoundPlayers: IContinuousSoundPlayer[],
+    private gameState: S,
+    private eventBus: EventQueue<E>,
+    private inputInjectors: IInputInjector<S>[],
+    private systems: ISystem<S, E>[],
+    private renderers: IRenderer<S>[],
+    private screenRenderers: IScreenRenderer<S>[],
+    private effectRenderers: IEffectRenderer<E>[],
+    private soundPlayers: ISoundPlayer<E>[],
+    private stateSoundPlayers: IContinuousSoundPlayer<S>[],
   ) {
   }
 
@@ -70,7 +70,7 @@ export class GameLoop {
     }
   }
 
-  private eventHandling(){
+  private eventHandling() {
     const events = this.eventBus.drain();
     for (const sp of this.soundPlayers) {
       sp.play(events);
@@ -80,7 +80,7 @@ export class GameLoop {
     }
   }
 
-    private manageContinuousSounds() {
+  private manageContinuousSounds() {
     for (const sp of this.stateSoundPlayers) {
       sp.play(this.gameState);
     }

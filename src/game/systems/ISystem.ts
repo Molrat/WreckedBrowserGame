@@ -1,6 +1,5 @@
-import { EventBus } from "../events/EventBus";
-import { GameState } from "../state/GameState";
+import type { ISystem as EngineSystem } from "@/engine/core/ISystem";
+import type { GameState } from "@/game/state/GameState";
+import type { GameEvent } from "@/game/events/eventTypes/GameEvent";
 
-export interface ISystem {
-    update :(state: GameState, eventBus: EventBus, dt: number)=> void;
-}
+export type ISystem = EngineSystem<GameState, GameEvent>;

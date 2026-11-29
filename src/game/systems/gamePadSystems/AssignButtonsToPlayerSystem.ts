@@ -1,10 +1,10 @@
-import { EventBus } from "../../events/EventBus";
+import type { EventBus } from '@/engine/core/EventBus';
 import { isControllable } from "../../queries/Controllable/isControllable";
-import { GameState } from "../../state/GameState";
-import { ISystem } from "./../ISystem";
+import type { EngineState } from '@/engine/core/EngineState';
+import type { ISystem } from '@/engine/core/ISystem';
 
 export class AssignButtonsToPlayerSystem implements ISystem {
-    update(state: GameState, eventBus: EventBus, dt: number): void {
+    update(state: EngineState, eventBus: EventBus, dt: number): void {
         // Implementation would go here
         state.entities
             .filter(isControllable)

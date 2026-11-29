@@ -1,8 +1,7 @@
-import { ProjectileType } from "@/game/state/components/ProjectileType";
 import { Vector2 } from "@/math/Vector2";
 
 export type ProjectileSettings = {
-  projectileType: ProjectileType;
+  projectileType: string; // game-defined projectile id
   shape: Vector2[];
   spawnOffset: number;
   speed: number;

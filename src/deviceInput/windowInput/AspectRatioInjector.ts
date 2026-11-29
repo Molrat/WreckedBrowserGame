@@ -1,8 +1,8 @@
 import { IInputInjector } from '@/deviceInput/IInputInjector';
-import { GameState } from '@/game/state/GameState';
+import type { EngineState } from '@/engine/core/EngineState';
 
 export class AspectRatioInjector implements IInputInjector {
-  injectInputIntoState(state: GameState): void {
+  injectInputIntoState(state: EngineState): void {
     const w = window.innerWidth || 1;
     const h = window.innerHeight || 1;
     state.aspectRatio = w / h;

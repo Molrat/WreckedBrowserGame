@@ -1,4 +1,12 @@
-import { GameLoop } from '@/game/loop/GameLoop';
+import { GameLoop } from '@/engine/core/GameLoop';
+import { EventQueue } from '@/engine/core/EventBus';
+import type { GameState } from '@/game/state/GameState';
+import type { GameEvent } from '@/game/events/eventTypes/GameEvent';
+import type { ISystem } from '@/engine/core/ISystem';
+import { runWhen } from '@/engine/core/runWhen';
+import { renderWhen } from '@/engine/rendering/renderWhen';
+import { MAX_WEAPONS_PER_CARRIER, MISSILE_HOMING, SPIN_ON_HIT_MULTIPLIER } from '@/game/config/weaponConstants';
+import type { IRenderer } from '@/deviceOutput/graphics/IRenderer';
 import { MovementSystem } from '@/game/systems/MovementSystem';
 import { BoostSystem } from '@/game/systems/BoostSystem/BoostSystem';
 import { DisconnectCheckSystem } from '@/game/systems/gamePadSystems/DisconnectCheckSystem';
@@ -15,7 +23,6 @@ import { ControllersInjector } from '@/deviceInput/controllerInput/ControllersIn
 import { BrowserGamepadProvider as FourPlayerGamepadProvider } from '@/deviceInput/controllerInput/controllerProviders/BrowserGamepadProvider';
 import { WebHIDGamepadProvider as EightPlayerGamepadProvider } from '@/deviceInput/controllerInput/controllerProviders/WebHIDGamepadProvider/WebHIDGamepadProvider';
 import { CombinedGamepadProvider } from '@/deviceInput/controllerInput/controllerProviders/CombinedGamepadProvider';
-import { EventBus } from '@/game/events/EventBus';
 import { StateInitializer } from '@/game/state/StateInitializer';
 import { SetPreviousButtonsSystem } from '@/game/systems/gamePadSystems/SetPreviousButtonsSystem';
 import { GamepadActionIntentSystem } from './game/systems/gamePadSystems/GamepadActionIntentSystem';
@@ -95,7 +102,7 @@ window.addEventListener('resize', resizeCanvasToViewport);
 const gameState = StateInitializer.createInitialGameState();
 
 // EVENTS: Effects and sounds are triggered by events emitted during game update to the bus.
-const eventBus = new EventBus();
+const eventBus = new EventQueue<GameEvent>();
 
 // DEVICE INPUT: the input injectors read device input such as controllers and inject into gamestate
 const inputInjectors = [
@@ -126,7 +133,13 @@ const carControlSystem = new CarControlSystem(
 const pacejkaModel = new PacejkaWheelForceComputer(PACEJKA_LONGITUDINAL, PACEJKA_LATERAL);
 const simpleModel = new SimpleLocalWheelForceComputer();
 const collisionComputer = new SimpleCollisionComputer(COLLISION_CONFIG);
-const systems = [
+
+// Engine systems don't know about menus; the game decides when they are paused.
+const isPlaying = (s: GameState) => s.ui.openMenu === null;
+const isFighting = (s: GameState) => isPlaying(s) && s.ui.countdown === null;
+const whenPlaying = (system: ISystem<GameState, GameEvent>) => runWhen(isPlaying, system);
+
+const systems: ISystem<GameState, GameEvent>[] = [
     new IntroMenuSystem(),
     new StartMenuSystem(),
     new SettingsMenuSystem(),
@@ -143,16 +156,16 @@ const systems = [
     new DrivingPhysicsSystem(new DrivingPhysicsComputer(pacejkaModel)),
     new KinematicMotionSystem(),
     new CollisionSystem(collisionComputer),
-    new BoostSystem(),
+    whenPlaying(new BoostSystem()),
     new MovementSystem(),
     new WeaponSpawnSystem(),
-    new WeaponPickupSystem(),
-    new WeaponDropSystem(),
-    new WeaponMountSyncSystem(),
-    new AmmoBasedFireSystem(new ProjectileFactory()),
-    new HomingMissileSystem(),
-    new LifeSpanSystem(),
-    new DamagingCollisionSystem(),
+    whenPlaying(new WeaponPickupSystem(MAX_WEAPONS_PER_CARRIER)),
+    whenPlaying(new WeaponDropSystem()),
+    whenPlaying(new WeaponMountSyncSystem()),
+    runWhen(isFighting, new AmmoBasedFireSystem(new ProjectileFactory())),
+    whenPlaying(new HomingMissileSystem(MISSILE_HOMING)),
+    whenPlaying(new LifeSpanSystem()),
+    whenPlaying(new DamagingCollisionSystem(SPIN_ON_HIT_MULTIPLIER)),
     new PlatformProgressionSystem(),
     new CarouselSpawnSystem(),
     new OffPlatformDamageSystem(),
@@ -162,9 +175,9 @@ const systems = [
 
 // DEVICE OUTPUT: Renderers, Effects, SoundPlayers
 // DepthSortedRenderer handles both polygons and text, sorted by depth
-const gameStateRenderers = [
+const gameStateRenderers: IRenderer<GameState>[] = [
     new WorldBackgroundRenderer(),
-    new DepthSortedRenderer(),  // platforms (0) → platform text (1) → players (2) → tires (3)
+    renderWhen(isPlaying, new DepthSortedRenderer()),  // platforms (0) → platform text (1) → players (2) → tires (3)
     //new WheelForcesRenderer(),
 ];
 
@@ -203,7 +216,7 @@ const continuousSoundPlayers: IContinuousSoundPlayer[] = [
 ];
 
 // Game loop triggers each frame: input injection -> gamestate update ->gamestate rendering -> effect rendering -> sound playing 
-const loop = new GameLoop(
+const loop = new GameLoop<GameState, GameEvent>(
     cameraRenderAPI,
     screenRenderAPI,
     gameState, 

@@ -6,6 +6,7 @@ import type { Boostable } from '@/game/state/components/Boostable';
 import type { Solid } from '@/game/state/components/Solid';
 import type { ActionIntent } from '@/game/state/components/ActionIntent';
 import type { Targetable } from '@/game/state/components/Targetable';
+import type { CameraTarget } from '@/game/state/components/CameraTarget';
 import { Controllable } from '@/game/state/components/Controllable';
 import { WithCarState } from '@/game/state/components/car/WithCarState';
 import { Movable } from '../../components/Movable';
@@ -21,4 +22,5 @@ export type Player =
   & Boostable
   & Solid
   & Targetable
+  & CameraTarget
   & ActionIntent;

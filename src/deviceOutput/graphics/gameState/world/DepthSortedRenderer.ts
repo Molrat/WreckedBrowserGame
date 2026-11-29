@@ -1,5 +1,5 @@
 import { IRenderer } from "@/deviceOutput/graphics/IRenderer";
-import type { GameState } from "@/game/state/GameState";
+import type { EngineState } from '@/engine/core/EngineState';
 import type { ICameraRenderAPI } from "@/deviceOutput/graphics/common/ICameraRenderAPI";
 import { isRenderable } from "@/game/queries/Renderable/isRenderable";
 import { isTextable } from "@/game/queries/Textable/isTextable";
@@ -11,8 +11,7 @@ type RenderItem =
   | { type: 'text'; depth: number; entity: ITextable };
 
 export class DepthSortedRenderer implements IRenderer {
-  render(state: GameState, draw: ICameraRenderAPI): void {
-    if (!(state.ui.openMenu === null)) return;
+  render(state: EngineState, draw: ICameraRenderAPI): void {
 
     const items: RenderItem[] = [];
 

@@ -3,7 +3,7 @@ import { GameState } from "@/game/state/GameState";
 import { EventBus } from "@/game/events/EventBus";
 import { isPlatform } from "@/game/queries/Platform/isPlatform";
 import { IPlatform } from "@/game/queries/Platform/IPlatform";
-import { isWeapon } from "@/game/queries/Weapon/isWeapon";
+import { isSpawnedWeapon } from "@/game/queries/SpawnedWeapon/isSpawnedWeapon";
 import { getWeaponRowDirection } from "./getWeaponRowDirection";
 import { spawnWeaponRow } from "./spawnWeaponRow";
 import { NR_OF_PLATFORMS_BETWEEN_WEAPON_SPAWNS } from "@/game/config/weaponConstants";
@@ -39,7 +39,7 @@ export class WeaponSpawnSystem implements ISystem {
   private destroyOrphanedWeapons(state: GameState, platforms: IPlatform[]): void {
     const platformIndices = new Set(platforms.map(p => p.platformIndex));
     state.entities = state.entities.filter(e => {
-      if (!isWeapon(e)) return true;
+      if (!isSpawnedWeapon(e)) return true;
       if (e.mountedOnId !== null) return true;
       return platformIndices.has(e.spawnPlatformIndex);
     });

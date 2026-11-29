@@ -4,6 +4,7 @@ import { scale, Vector2 } from "@/math/Vector2";
 export const SPIN_ON_HIT_MULTIPLIER = 2;
 export const NR_OF_PLATFORMS_BETWEEN_WEAPON_SPAWNS = 6;
 export const WEAPON_COUNT = 4;
+export const MAX_WEAPONS_PER_CARRIER = 5;
 
 // ── Laser Cannon ─────────────────────────────────────
 export const LASER_CANNON_SHAPE: Vector2[] = [
@@ -74,6 +75,13 @@ export const MISSILE_THRUST_FORCE = 20;
 export const MISSILE_HOMING_RANGE = 80;
 export const MISSILE_HOMING_FOV = Math.PI * 0.4;
 export const MISSILE_ACTIVATION_DELAY = 1;
+export const MISSILE_HOMING = {
+  homingForce: MISSILE_HOMING_FORCE,
+  thrustForce: MISSILE_THRUST_FORCE,
+  range: MISSILE_HOMING_RANGE,
+  fieldOfView: MISSILE_HOMING_FOV,
+  activationDelay: MISSILE_ACTIVATION_DELAY,
+};
 
 // ── Cannon ────────────────────────────────────────────
 export const CANNON_SHAPE: Vector2[] = [

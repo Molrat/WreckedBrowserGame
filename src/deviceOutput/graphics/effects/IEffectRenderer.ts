@@ -1,5 +1,5 @@
-import { GameEvent } from "../../../game/events/eventTypes/GameEvent";
+import type { AnyEvent, EngineEvent } from "@/engine/core/EngineEvent";
 
-export interface IEffectRenderer {
-  render: (events: GameEvent[]) => void;
+export interface IEffectRenderer<E extends AnyEvent = EngineEvent> {
+  render(events: E[]): void;
 }
