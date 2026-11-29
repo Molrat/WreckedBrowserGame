@@ -23,7 +23,7 @@ export function createMissileLauncher(
     borderColor: MISSILE_LAUNCHER_BORDER,
     borderWidth: 2,
     depth: MISSILE_LAUNCHER_DEPTH,
-    mountedOnPlayerId: null,
+    mountedOnId: null,
     relativePosition: { ...MISSILE_LAUNCHER_MOUNT_OFFSET },
     relativeOrientation: 0,
     currentAmmo: MISSILE_LAUNCHER_AMMO,

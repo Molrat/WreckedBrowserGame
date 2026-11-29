@@ -1,11 +1,8 @@
 import type { AppliedImpulse } from '@/game/state/components/physics/AppliedImpulse';
-import type { GamepadState } from '@/game/state/input/GamepadState';
+import type { Boostable } from '@/game/state/components/Boostable';
+import type { ActionIntent } from '@/game/state/components/ActionIntent';
 
-export interface IBoostable {
+export interface IBoostable extends Boostable, ActionIntent {
   impulses: AppliedImpulse[];
-  currentGamepad: GamepadState;
-  boostCooldown: number;
-  boostCooldownMax: number;
-  boostImpulse: number;
   orientation: number;
 }

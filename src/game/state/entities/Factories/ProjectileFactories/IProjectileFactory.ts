@@ -7,8 +7,8 @@ export interface IProjectileFactory {
     type: ProjectileType,
     position: Vector2,
     orientation: number,
-    ownerPlayerId: string,
-    playerVelocity: Vector2,
+    ownerId: string,
+    ownerVelocity: Vector2,
     gameTime: number
   ): FireResult;
 }

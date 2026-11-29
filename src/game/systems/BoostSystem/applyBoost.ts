@@ -2,21 +2,21 @@ import type { IBoostable } from '@/game/queries/Boostable/IBoostable';
 import { perpendicular, angleToUnitVector, scale } from '@/math/Vector2';
 
 export function applyBoost(e: IBoostable): void {
-  const { l1, r1, square } = e.currentGamepad;
-  if (!l1 && !r1 && !square) return;
+  const { boostLeft, boostRight, boostBack } = e;
+  if (!boostLeft && !boostRight && !boostBack) return;
 
   const forward = angleToUnitVector(e.orientation);
   let impulse: { x: number; y: number } | null = null;
 
-  if (l1) {
+  if (boostLeft) {
     // Left boost (sideways)
     const sideways = perpendicular(forward); // left of forward
     impulse = scale(sideways, 1 * e.boostImpulse);
-  } else if (r1) {
+  } else if (boostRight) {
     // Right boost (sideways)
     const sideways = perpendicular(forward); // left of forward
     impulse = scale(sideways, -1 * e.boostImpulse);
-  } else if (square) {
+  } else if (boostBack) {
     // Backwards boost
     impulse = scale(forward, -1 * e.boostImpulse);
   }

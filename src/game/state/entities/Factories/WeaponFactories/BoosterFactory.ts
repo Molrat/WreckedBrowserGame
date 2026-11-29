@@ -19,7 +19,7 @@ export function createBooster(
     borderColor: BOOSTER_BORDER,
     borderWidth: 2,
     depth: BOOSTER_DEPTH,
-    mountedOnPlayerId: null,
+    mountedOnId: null,
     relativePosition: { ...BOOSTER_MOUNT_OFFSET },
     relativeOrientation: Math.PI,
     currentAmmo: BOOSTER_AMMO,

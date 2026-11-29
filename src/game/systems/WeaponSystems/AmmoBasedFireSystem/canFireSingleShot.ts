@@ -1,5 +1,5 @@
-import { IPlayer } from "@/game/queries/Player/IPlayer";
+import { ActionIntent } from "@/game/state/components/ActionIntent";
 
-export function canFireSingleShot(player: IPlayer): boolean {
-  return player.currentGamepad.cross && !player.previousGamepad.cross;
+export function canFireSingleShot(intent: ActionIntent): boolean {
+  return intent.firePressed;
 }

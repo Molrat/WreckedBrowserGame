@@ -5,7 +5,7 @@ export function isCarousel(e: unknown): e is ICarousel {
     typeof e === 'object' &&
     e !== null &&
     'id' in e &&
-    'carouselSpinRate' in e &&
+    'kinematic' in e &&
     'spawnPlatformIndex' in e &&
     'shape' in e &&
     'position' in e

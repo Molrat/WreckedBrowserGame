@@ -1,6 +1,3 @@
-import type { Identifiable } from '@/game/state/components/Identifiable';
-import type { Physical } from '@/game/state/components/Physical';
-import type { SpawnPlatformTracked } from '@/game/state/components/SpawnPlatformTracked';
-import type { CarouselSpinRate } from '@/game/state/components/CarouselSpinRate';
+import type { Carousel } from '@/game/state/entities/Carousel';
 
-export interface ICarousel extends Identifiable, Physical, SpawnPlatformTracked, CarouselSpinRate {}
+export interface ICarousel extends Carousel {}

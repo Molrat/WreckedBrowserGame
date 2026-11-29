@@ -5,7 +5,7 @@ export function isMountablePhysical(
   e: Identifiable
 ): e is Identifiable & IMountablePhysical {
   return (
-    'mountedOnPlayerId' in e &&
+    'mountedOnId' in e &&
     'relativePosition' in e &&
     'shape' in e &&
     'position' in e

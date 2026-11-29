@@ -18,6 +18,7 @@ import { CombinedGamepadProvider } from '@/deviceInput/controllerInput/controlle
 import { EventBus } from '@/game/events/EventBus';
 import { StateInitializer } from '@/game/state/StateInitializer';
 import { SetPreviousButtonsSystem } from '@/game/systems/gamePadSystems/SetPreviousButtonsSystem';
+import { GamepadActionIntentSystem } from './game/systems/gamePadSystems/GamepadActionIntentSystem';
 import { ReconnectControllerRenderer } from '@/deviceOutput/graphics/gameState/ui/ReconnectControllerRenderer';
 import { IntroRenderer } from '@/deviceOutput/graphics/gameState/ui/IntroRenderer';
 import { StartMenuRenderer } from '@/deviceOutput/graphics/gameState/ui/StartMenuRenderer';
@@ -75,8 +76,7 @@ import { CountdownRenderer } from './deviceOutput/graphics/gameState/ui/Countdow
 import { RoundWonRenderer } from './deviceOutput/graphics/gameState/ui/RoundWonRenderer';
 import { IContinuousSoundPlayer } from './deviceOutput/audio/continuousSounds/IContinuousSoundPlayer';
 import { MusicPlayer } from './deviceOutput/audio/continuousSounds/MusicPlayer';
-import { CarouselRotationSystem } from './game/systems/CarouselSystem/CarouselRotationSystem';
-import { CarouselCollisionSystem } from './game/systems/CarouselSystem/CarouselCollisionSystem';
+import { KinematicMotionSystem } from './game/systems/KinematicMotionSystem';
 import { CarouselSpawnSystem } from './game/systems/platformSystems/CarouselSpawnSystem';
 
 const canvas = document.getElementById('game') as HTMLCanvasElement;
@@ -133,6 +133,7 @@ const systems = [
     new InbetweenLevelsMenuSystem(),
     new EndOfGameMenuSystem(),
     new AssignButtonsToPlayerSystem(),
+    new GamepadActionIntentSystem(),
     new DisconnectCheckSystem(),
     new RoundStartSystem(),
     new CountdownSystem(),
@@ -140,9 +141,8 @@ const systems = [
     carControlSystem,
     new FrontWheelEntitySteeringSystem(),
     new DrivingPhysicsSystem(new DrivingPhysicsComputer(pacejkaModel)),
-    new CarouselRotationSystem(),
+    new KinematicMotionSystem(),
     new CollisionSystem(collisionComputer),
-    new CarouselCollisionSystem(),
     new BoostSystem(),
     new MovementSystem(),
     new WeaponSpawnSystem(),

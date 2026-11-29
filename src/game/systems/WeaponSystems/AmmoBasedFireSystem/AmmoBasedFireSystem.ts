@@ -1,8 +1,8 @@
 import { ISystem } from "@/game/systems/ISystem";
 import { GameState } from "@/game/state/GameState";
 import { EventBus } from "@/game/events/EventBus";
-import { isPlayer } from "@/game/queries/Player/isPlayer";
-import { IPlayer } from "@/game/queries/Player/IPlayer";
+import { isWeaponCarrier } from "@/game/queries/WeaponCarrier/isWeaponCarrier";
+import { IWeaponCarrier } from "@/game/queries/WeaponCarrier/IWeaponCarrier";
 import { isWeapon } from "@/game/queries/Weapon/isWeapon";
 import { IWeapon } from "@/game/queries/Weapon/IWeapon";
 import { Identifiable } from "@/game/state/components/Identifiable";
@@ -17,16 +17,16 @@ export class AmmoBasedFireSystem implements ISystem {
   update(state: GameState, eventBus: EventBus, dt: number): void {
     if (state.ui.openMenu !== null) return;
     if (state.ui.countdown !== null) return;
-    const players = state.entities.filter(isPlayer);
+    const carriers = state.entities.filter(isWeaponCarrier);
     const weapons = state.entities.filter(isWeapon);
 
     this.tickCooldowns(weapons, dt);
 
-    for (const player of players) {
-      const weapon = this.findMountedWeapon(weapons, player.id);
+    for (const carrier of carriers) {
+      const weapon = this.findMountedWeapon(weapons, carrier.id);
       if (!weapon) continue;
-      if (!this.shouldFire(player, weapon)) continue;
-      this.fireWeapon(state, eventBus, player, weapon);
+      if (!this.shouldFire(carrier, weapon)) continue;
+      this.fireWeapon(state, eventBus, carrier, weapon);
     }
   }
 
@@ -36,38 +36,38 @@ export class AmmoBasedFireSystem implements ISystem {
     }
   }
 
-  private shouldFire(player: IPlayer, weapon: Identifiable & IWeapon): boolean {
+  private shouldFire(carrier: IWeaponCarrier, weapon: Identifiable & IWeapon): boolean {
     if (weapon.fireCooldown > 0) return false;
-    if (weapon.fireRate === null) return canFireSingleShot(player);
-    return canFireAutomatic(player);
+    if (weapon.fireRate === null) return canFireSingleShot(carrier);
+    return canFireAutomatic(carrier);
   }
 
   private findMountedWeapon(
     weapons: (Identifiable & IWeapon)[],
-    playerId: string
+    carrierId: string
   ): (Identifiable & IWeapon) | undefined {
     return weapons.find(
-      w => w.mountedOnPlayerId === playerId && w.currentAmmo > 0
+      w => w.mountedOnId === carrierId && w.currentAmmo > 0
     );
   }
 
   private fireWeapon(
     state: GameState,
     eventBus: EventBus,
-    player: IPlayer,
+    carrier: IWeaponCarrier,
     weapon: Identifiable & IWeapon
   ): void {
     const origin = add(
-      player.position,
-      rotate(weapon.relativePosition, player.orientation)
+      carrier.position,
+      rotate(weapon.relativePosition, carrier.orientation)
     );
     const { projectile, recoil } = this.projectileFactory.create(
-      weapon.projectileType, origin, weapon.orientation, player.id, player.velocity, state.time.total
+      weapon.projectileType, origin, weapon.orientation, carrier.id, carrier.velocity, state.time.total
     );
     state.entities.push(projectile);
     if (recoil > 0) {
       const dir = angleToUnitVector(weapon.orientation);
-      player.impulses.push({
+      carrier.impulses.push({
         impulse: scale(dir, -recoil),
         localContactPoint: weapon.relativePosition,
       });
@@ -86,7 +86,7 @@ export class AmmoBasedFireSystem implements ISystem {
       eventBus.emit({
       type: 'OutOfAmmo',
       position: origin,
-      color: player.fillColor ?? '#ff8800',
+      color: carrier.fillColor ?? '#ff8800',
       });
     }
     

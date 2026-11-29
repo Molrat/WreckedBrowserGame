@@ -40,7 +40,7 @@ export class WeaponSpawnSystem implements ISystem {
     const platformIndices = new Set(platforms.map(p => p.platformIndex));
     state.entities = state.entities.filter(e => {
       if (!isWeapon(e)) return true;
-      if (e.mountedOnPlayerId !== null) return true;
+      if (e.mountedOnId !== null) return true;
       return platformIndices.has(e.spawnPlatformIndex);
     });
   }

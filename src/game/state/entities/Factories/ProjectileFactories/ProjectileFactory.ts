@@ -10,11 +10,11 @@ export class ProjectileFactory implements IProjectileFactory {
     type: ProjectileType,
     position: Vector2,
     orientation: number,
-    ownerPlayerId: string,
-    playerVelocity: Vector2,
+    ownerId: string,
+    ownerVelocity: Vector2,
     gameTime: number
   ): FireResult {
     const settings = getProjectileSettings(type);
-    return createProjectile(settings, position, orientation, ownerPlayerId, playerVelocity, gameTime);
+    return createProjectile(settings, position, orientation, ownerId, ownerVelocity, gameTime);
   }
 }

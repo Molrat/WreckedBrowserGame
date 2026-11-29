@@ -25,7 +25,10 @@ function createArm(position: Vector2, orientation: number, spawnPlatformIndex: n
     borderWidth: null,
     depth: CAROUSEL_DEPTH,
     spawnPlatformIndex,
-    carouselSpinRate: CAROUSEL_SPIN_RATE,
+    kinematic: true,
+    velocity: { x: 0, y: 0 },
+    angularVelocity: CAROUSEL_SPIN_RATE,
+    solid: true,
   };
 }
 

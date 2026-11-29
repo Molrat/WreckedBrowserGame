@@ -22,7 +22,7 @@ export function createLaserCannon(
     borderColor: LASER_CANNON_BORDER,
     borderWidth: 2,
     depth: LASER_CANNON_DEPTH,
-    mountedOnPlayerId: null,
+    mountedOnId: null,
     relativePosition: { ...LASER_CANNON_MOUNT_OFFSET },
     relativeOrientation: 0,
     currentAmmo: 1,

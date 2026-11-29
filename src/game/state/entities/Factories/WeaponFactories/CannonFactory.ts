@@ -27,7 +27,7 @@ export function createCannon(
     borderColor: CANNON_BORDER,
     borderWidth: 2,
     depth: CANNON_DEPTH,
-    mountedOnPlayerId: null,
+    mountedOnId: null,
     relativePosition: { ...CANNON_MOUNT_OFFSET },
     relativeOrientation,
     currentAmmo: CANNON_AMMO,

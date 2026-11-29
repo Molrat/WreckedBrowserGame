@@ -30,7 +30,7 @@ function createWheel(playerId: string, pos: WheelPosition): CarPart {
     borderColor: TIRE_BORDER_COLOR,
     borderWidth: TIRE_BORDER_WIDTH,
     depth: TIRE_DEPTH,
-    mountedOnPlayerId: playerId,
+    mountedOnId: playerId,
     relativePosition: { x: offset.x, y: offset.y },
     relativeOrientation: 0,
     isFrontWheel: offset.isFront,

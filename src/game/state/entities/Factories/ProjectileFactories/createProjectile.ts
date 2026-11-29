@@ -9,8 +9,8 @@ export function createProjectile(
   settings: ProjectileSettings,
   position: Vector2,
   orientation: number,
-  ownerPlayerId: string,
-  playerVelocity: Vector2,
+  ownerId: string,
+  ownerVelocity: Vector2,
   gameTime: number
 ): FireResult {
   const dir = angleToUnitVector(orientation);
@@ -20,7 +20,7 @@ export function createProjectile(
 
   const baseVelocity = settings.speed > 0 ? scale(dir, settings.speed) : { x: 0, y: 0 };
   const velocity = settings.speedRelativeToPlayer
-    ? add(playerVelocity, baseVelocity)
+    ? add(ownerVelocity, baseVelocity)
     : baseVelocity;
 
   const angularVelocity = settings.angularSpeed > 0 && settings.randomizeAngularDirection
@@ -49,7 +49,7 @@ export function createProjectile(
     borderWidth: settings.borderWidth,
     depth: settings.depth,
     damage: settings.damage,
-    ownerPlayerId,
+    ownerId,
     impulseMagnitude: settings.impulseMagnitude,
     destroyOnHit: settings.destroyOnHit,
     projectileType: settings.projectileType,

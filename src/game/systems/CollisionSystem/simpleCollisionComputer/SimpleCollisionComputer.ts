@@ -1,7 +1,7 @@
 import { Vector2, dotProduct, scale, add, perpendicular, length, subtract, rotate } from "@/math/Vector2";
 import { ICollisionComputer } from "../ICollisionComputer";
 import { CollisionResult } from "../CollisionResult";
-import { ICollidable } from "@/game/queries/Collidable/ICollidable";
+import { CollisionBody } from "../CollisionBody";
 import { detectPolygonCollision } from "@/math/collision/detectPolygonCollision";
 import { CollisionManifold } from "@/math/collision/CollisionManifold";
 import { transformPolygonToWorld } from "@/math/collision/transformPolygon";
@@ -15,13 +15,13 @@ export interface CollisionConfig {
 export class SimpleCollisionComputer implements ICollisionComputer {
   constructor(private config: CollisionConfig) {}
 
-  detectCollision(a: ICollidable, b: ICollidable): CollisionManifold | null {
+  detectCollision(a: CollisionBody, b: CollisionBody): CollisionManifold | null {
     const polygonA = transformPolygonToWorld(a.shape, a.position, a.orientation);
     const polygonB = transformPolygonToWorld(b.shape, b.position, b.orientation);
     return detectPolygonCollision(polygonA, polygonB);
   }
 
-  resolveCollision(a: ICollidable, b: ICollidable, m: CollisionManifold): CollisionResult | null {
+  resolveCollision(a: CollisionBody, b: CollisionBody, m: CollisionManifold): CollisionResult | null {
     const rA = subtract(m.contactPoint, a.position);
     const rB = subtract(m.contactPoint, b.position);
 
@@ -32,13 +32,14 @@ export class SimpleCollisionComputer implements ICollisionComputer {
 
     if (velAlongNormal > 0) return null;
 
-    const IA = a.momentOfInertia;
-    const IB = b.momentOfInertia;
+    const invIA = a.inverseMomentOfInertia;
+    const invIB = b.inverseMomentOfInertia;
+    const invMassSum = a.inverseMass + b.inverseMass;
 
     // Normal impulse
     const rAxN = rA.x * m.normal.y - rA.y * m.normal.x;
     const rBxN = rB.x * m.normal.y - rB.y * m.normal.x;
-    const invMassN = 1 / a.mass + 1 / b.mass + (rAxN * rAxN) / IA + (rBxN * rBxN) / IB;
+    const invMassN = invMassSum + rAxN * rAxN * invIA + rBxN * rBxN * invIB;
     const jN = -(1 + this.config.restitution) * velAlongNormal / invMassN;
 
     // Tangential (friction) impulse
@@ -46,7 +47,7 @@ export class SimpleCollisionComputer implements ICollisionComputer {
     const velAlongTangent = dotProduct(relVel, tangent);
     const rAxT = rA.x * tangent.y - rA.y * tangent.x;
     const rBxT = rB.x * tangent.y - rB.y * tangent.x;
-    const invMassT = 1 / a.mass + 1 / b.mass + (rAxT * rAxT) / IA + (rBxT * rBxT) / IB;
+    const invMassT = invMassSum + rAxT * rAxT * invIA + rBxT * rBxT * invIB;
     let jT = -velAlongTangent / invMassT;
     const maxFriction = this.config.friction * Math.abs(jN);
     jT = Math.max(-maxFriction, Math.min(maxFriction, jT));

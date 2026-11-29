@@ -5,6 +5,7 @@ import { CAR_PHYSICS } from '@/game/config/carPhysicsConstants';
 import { PLAYER_COLOR_PALETTE, CAR_SHAPE, CAR_BORDER_WIDTH, CAR_DEPTH, CAR_FILL_COLOR } from '@/game/config/carAppearanceConstants';
 import { createWheelsForPlayer } from '@/game/state/entities/Factories/WheelFactory';
 import { BOOST } from '@/game/config/boostConstants';
+import { createEmptyActionIntent } from '@/game/state/components/ActionIntent';
 
 export class PlayerFactory {
   static create(controllerId: string): Player {
@@ -27,6 +28,8 @@ export class PlayerFactory {
       maxHealth: 100,
       // Solid
       solid: true,
+      // Targetable
+      targetable: true,
       // Renderable - simple car polygon (meters, oriented forward=right, 0° = +X)
       shape: CAR_SHAPE.map(v => ({ ...v })),
       fillColor: CAR_FILL_COLOR,
@@ -127,6 +130,8 @@ export class PlayerFactory {
       boostCooldown: 0,
       boostCooldownMax: BOOST.cooldown,
       boostImpulse: BOOST.impulse,
+      // ActionIntent
+      ...createEmptyActionIntent(),
     };
   }
 

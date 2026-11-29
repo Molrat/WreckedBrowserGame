@@ -12,8 +12,8 @@ export class WeaponMountSyncSystem implements ISystem {
     if (state.ui.openMenu !== null) return;
     const weapons = state.entities.filter(isMountablePhysical);
     for (const weapon of weapons) {
-      if (weapon.mountedOnPlayerId === null) continue;
-      const owner = this.findOwner(state, weapon.mountedOnPlayerId);
+      if (weapon.mountedOnId === null) continue;
+      const owner = this.findOwner(state, weapon.mountedOnId);
       if (!owner) continue;
       this.syncPosition(weapon, owner);
     }
@@ -21,11 +21,11 @@ export class WeaponMountSyncSystem implements ISystem {
 
   private findOwner(
     state: GameState,
-    playerId: string
+    parentId: string
   ): (Identifiable & Positionable) | undefined {
     return state.entities.find(
       (e): e is Identifiable & Positionable =>
-        e.id === playerId && 'position' in e && 'orientation' in e
+        e.id === parentId && 'position' in e && 'orientation' in e
     );
   }
 

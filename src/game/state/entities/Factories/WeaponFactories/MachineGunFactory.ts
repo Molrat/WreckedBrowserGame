@@ -24,7 +24,7 @@ export function createMachineGun(
     borderColor: MACHINE_GUN_BORDER,
     borderWidth: 2,
     depth: MACHINE_GUN_DEPTH,
-    mountedOnPlayerId: null,
+    mountedOnId: null,
     relativePosition: { ...MACHINE_GUN_MOUNT_OFFSET },
     relativeOrientation: Math.PI, // Pointing upwards by default
     currentAmmo: MACHINE_GUN_AMMO,

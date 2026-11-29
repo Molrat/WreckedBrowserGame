@@ -4,7 +4,7 @@ import type { EventBus } from '@/game/events/EventBus';
 import { isPlayer } from '@/game/queries/Player/isPlayer';
 import type { IPlayer } from '@/game/queries/Player/IPlayer';
 import { isMountable } from '@/game/queries/Mountable/isMountable';
-import { isFrontWheel as isWheel } from '@/game/queries/Mountable/isWheel';
+import { isWheel } from '@/game/queries/Mountable/isWheel';
 
 const PLACEMENT_POINTS = [6, 3, 1, 0];
 const ROUND_WON_DELAY = 3;
@@ -102,7 +102,7 @@ export class PlayerDeathSystem implements ISystem {
     for (let i = state.entities.length - 1; i >= 0; i--) {
       const e = state.entities[i];
       if (!isMountable(e)) continue;
-      if (e.mountedOnPlayerId !== playerId) continue;
+      if (e.mountedOnId !== playerId) continue;
       state.entities.splice(i, 1);
       if (isWheel(e)) {
         state.deadEntities.push(e);

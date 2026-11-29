@@ -2,7 +2,7 @@ import { ISystem } from '@/game/systems/ISystem';
 import { GameState } from '@/game/state/GameState';
 import { EventBus } from '@/game/events/EventBus';
 import { isHomingProjectile } from '@/game/queries/HomingProjectile/isHomingProjectile';
-import { isPlayer } from '@/game/queries/Player/isPlayer';
+import { isTargetable } from '@/game/queries/Targetable/isTargetable';
 import { subtract, normalize, scale, dotProduct, angleToUnitVector, length, perpendicular, vectorToAngle, add } from '@/math/Vector2';
 import { estimateInterceptTime } from '@/math/estimateInterceptTime';
 import { MISSILE_HOMING_FORCE, MISSILE_HOMING_RANGE, MISSILE_HOMING_FOV, MISSILE_THRUST_FORCE, MISSILE_ACTIVATION_DELAY } from '@/game/config/weaponConstants';
@@ -12,18 +12,18 @@ import { Positionable } from '@/game/state/components/Positionable';
 import { Movable } from '@/game/state/components/Movable';
 
 export class HomingMissileSystem implements ISystem {
-  private _previousTargets: Map<string, string> = new Map(); // missileId -> targetPlayerId
+  private _previousTargets: Map<string, string> = new Map(); // missileId -> targetId
   update(state: GameState, _eventBus: EventBus, _dt: number): void {
     if (state.ui.openMenu !== null) return;
     const missiles = state.entities.filter(isHomingProjectile);
-    const players = state.entities.filter(isPlayer);
-    let newMissileTargetPairs: Map<string, string> = new Map(); // [missileId, targetPlayerId]
+    const targets = state.entities.filter(isTargetable);
+    let newMissileTargetPairs: Map<string, string> = new Map(); // [missileId, targetId]
     for (const missile of missiles) {
       missile.orientation = vectorToAngle(missile.velocity);
       const active = state.time.total - missile.spawnTime >= MISSILE_ACTIVATION_DELAY;
       if (!active) continue;
       this.applyThrust(missile);
-      const target = this.findTarget(missile, players);
+      const target = this.findTarget(missile, targets);
       if (!target) continue;
       if (this._previousTargets.get(missile.id) !== target.id) {
         _eventBus.emit({ type: 'MissileLockOn', missileId: missile.id, targetId: target.id });
@@ -36,15 +36,15 @@ export class HomingMissileSystem implements ISystem {
 
   private findTarget(
     missile: Identifiable & IHomingProjectile,
-    players: (Identifiable & Positionable & Movable)[]
+    candidates: (Identifiable & Positionable & Movable)[]
   ): (Identifiable & Positionable & Movable) | undefined {
     const forward = angleToUnitVector(missile.orientation);
     let bestDist = MISSILE_HOMING_RANGE;
     let bestTarget: (Identifiable & Positionable & Movable) | undefined;
 
-    for (const player of players) {
-      if (player.id === missile.ownerPlayerId) continue;
-      const toTarget = subtract(player.position, missile.position);
+    for (const candidate of candidates) {
+      if (candidate.id === missile.ownerId) continue;
+      const toTarget = subtract(candidate.position, missile.position);
       const dist = length(toTarget);
       if (dist > MISSILE_HOMING_RANGE || dist < 0.01) continue;
       const dir = normalize(toTarget);
@@ -52,7 +52,7 @@ export class HomingMissileSystem implements ISystem {
       if (dot < Math.cos(MISSILE_HOMING_FOV / 2)) continue;
       if (dist < bestDist) {
         bestDist = dist;
-        bestTarget = player;
+        bestTarget = candidate;
       }
     }
     return bestTarget;

@@ -34,7 +34,7 @@ export class DamagingCollisionSystem implements ISystem {
   ): void {
     const dmgPoly = transformPolygonToWorld(damaging.shape, damaging.position, damaging.orientation);
     for (const target of targets) {
-      if (damaging.ownerPlayerId === target.id) continue;
+      if (damaging.ownerId === target.id) continue;
       if (damaging.id === target.id) continue;
       if (toRemove.includes(damaging.id)) return;
       const targetPoly = transformPolygonToWorld(

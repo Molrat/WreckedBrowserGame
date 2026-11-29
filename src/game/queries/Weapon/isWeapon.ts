@@ -5,7 +5,7 @@ export function isWeapon(
   e: Identifiable
 ): e is Identifiable & IWeapon {
   return (
-    'mountedOnPlayerId' in e &&
+    'mountedOnId' in e &&
     'relativePosition' in e &&
     'currentAmmo' in e &&
     'projectileType' in e &&

@@ -12,8 +12,8 @@ export class FrontWheelEntitySteeringSystem implements ISystem {
     const cars = state.entities.filter(isWithCarPhysics);
 
     for (const wheel of frontWheels) {
-      if (wheel.mountedOnPlayerId === null) continue;
-      const car = cars.find(c => c.id === wheel.mountedOnPlayerId);
+      if (wheel.mountedOnId === null) continue;
+      const car = cars.find(c => c.id === wheel.mountedOnId);
       if (!car) continue;
       wheel.relativeOrientation = car.frontWheelAngle;
     }

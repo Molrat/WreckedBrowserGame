@@ -1,5 +1,5 @@
-import { IPlayer } from "@/game/queries/Player/IPlayer";
+import { ActionIntent } from "@/game/state/components/ActionIntent";
 
-export function canFireAutomatic(player: IPlayer): boolean {
-  return player.currentGamepad.cross;
+export function canFireAutomatic(intent: ActionIntent): boolean {
+  return intent.fireHeld;
 }

@@ -23,7 +23,7 @@ export function createMineDropper(
     borderColor: MINE_DROPPER_BORDER,
     borderWidth: 2,
     depth: MINE_DROPPER_DEPTH,
-    mountedOnPlayerId: null,
+    mountedOnId: null,
     relativePosition: { ...MINE_DROPPER_MOUNT_OFFSET },
     relativeOrientation: 0,
     currentAmmo: MINE_DROPPER_AMMO,

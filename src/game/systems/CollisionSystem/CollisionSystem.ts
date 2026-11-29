@@ -2,33 +2,39 @@ import { EventBus } from "@/game/events/EventBus";
 import { isCollidable } from "@/game/queries/Collidable/isCollidable";
 import { ICollidable } from "@/game/queries/Collidable/ICollidable";
 import { isDamageable } from "@/game/queries/Damageable/isDamageable";
+import { isMovable } from "@/game/queries/Movable/isMovable";
+import { isKinematic } from "@/game/queries/Kinematic/isKinematic";
 import { ICollisionComputer } from "./ICollisionComputer";
+import { CollisionBody } from "./CollisionBody";
+import { CollisionResult } from "./CollisionResult";
 import { ISystem } from "@/game/systems/ISystem";
 import { length } from "@/math/Vector2";
 import type { GameState } from "@/game/state/GameState";
+
+type Collider = { entity: ICollidable; body: CollisionBody };
 
 export class CollisionSystem implements ISystem {
   constructor(private collisionComputer: ICollisionComputer) {}
 
   update(state: GameState, eventBus: EventBus, dt: number): void {
-    const bodies = state.entities.filter(isCollidable);
-    for (let i = 0; i < bodies.length; i++) {
-      for (let j = i + 1; j < bodies.length; j++) {
-        this.handlePair(bodies[i], bodies[j], eventBus);
+    const colliders = state.entities.filter(isCollidable).map(toCollider);
+    for (let i = 0; i < colliders.length; i++) {
+      for (let j = i + 1; j < colliders.length; j++) {
+        this.handlePair(colliders[i], colliders[j], eventBus);
       }
     }
   }
 
-  private handlePair(a: ICollidable, b: ICollidable, eventBus: EventBus): void {
-    const manifold = this.collisionComputer.detectCollision(a, b);
+  private handlePair(a: Collider, b: Collider, eventBus: EventBus): void {
+    // Two bodies that cannot be pushed (kinematic/static) never need resolving.
+    if (a.body.inverseMass === 0 && b.body.inverseMass === 0) return;
+
+    const manifold = this.collisionComputer.detectCollision(a.body, b.body);
     if (!manifold) return;
 
-    const result = this.collisionComputer.resolveCollision(a, b, manifold);
+    const result = this.collisionComputer.resolveCollision(a.body, b.body, manifold);
     if (result) {
-      a.impulses.push({ impulse: result.impulseOnA, localContactPoint: result.contactPointLocalA });
-      b.impulses.push({ impulse: result.impulseOnB, localContactPoint: result.contactPointLocalB });
-      if (isDamageable(a)) a.health = Math.max(0, a.health - result.damageA);
-      if (isDamageable(b)) b.health = Math.max(0, b.health - result.damageB);
+      this.applyResult(a.entity, b.entity, result);
       eventBus.emit({
         type: 'Collision',
         position: { x: manifold.contactPoint.x, y: manifold.contactPoint.y },
@@ -36,19 +42,57 @@ export class CollisionSystem implements ISystem {
       });
     }
 
-    this.separate(a, b, manifold.normal, manifold.penetration);
+    this.separate(a.body, b.body, manifold.normal, manifold.penetration);
   }
 
+  private applyResult(a: ICollidable, b: ICollidable, result: CollisionResult): void {
+    if (isMovable(a)) a.impulses.push({ impulse: result.impulseOnA, localContactPoint: result.contactPointLocalA });
+    if (isMovable(b)) b.impulses.push({ impulse: result.impulseOnB, localContactPoint: result.contactPointLocalB });
+    if (isDamageable(a)) a.health = Math.max(0, a.health - result.damageA);
+    if (isDamageable(b)) b.health = Math.max(0, b.health - result.damageB);
+  }
+
+  // Push the bodies apart, each in proportion to its inverse mass (immovable bodies stay put).
   private separate(
-    a: ICollidable, b: ICollidable,
+    a: CollisionBody, b: CollisionBody,
     normal: { x: number; y: number }, penetration: number
   ): void {
-    const totalMass = a.mass + b.mass;
-    const moveA = penetration * (b.mass / totalMass);
-    const moveB = penetration * (a.mass / totalMass);
+    const totalInverseMass = a.inverseMass + b.inverseMass;
+    const moveA = penetration * (a.inverseMass / totalInverseMass);
+    const moveB = penetration * (b.inverseMass / totalInverseMass);
     a.position.x -= normal.x * moveA;
     a.position.y -= normal.y * moveA;
     b.position.x += normal.x * moveB;
     b.position.y += normal.y * moveB;
   }
+}
+
+function toCollider(entity: ICollidable): Collider {
+  // position is shared by reference, so separating the body moves the entity.
+  const base = { position: entity.position, orientation: entity.orientation, shape: entity.shape };
+  if (isMovable(entity)) {
+    return { entity, body: {
+      ...base,
+      velocity: entity.velocity,
+      angularVelocity: entity.angularVelocity,
+      inverseMass: 1 / entity.mass,
+      inverseMomentOfInertia: 1 / entity.momentOfInertia,
+    } };
+  }
+  if (isKinematic(entity)) {
+    return { entity, body: {
+      ...base,
+      velocity: entity.velocity,
+      angularVelocity: entity.angularVelocity,
+      inverseMass: 0,
+      inverseMomentOfInertia: 0,
+    } };
+  }
+  return { entity, body: {
+    ...base,
+    velocity: { x: 0, y: 0 },
+    angularVelocity: 0,
+    inverseMass: 0,
+    inverseMomentOfInertia: 0,
+  } };
 }
