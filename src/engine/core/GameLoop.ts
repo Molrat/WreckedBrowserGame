@@ -2,14 +2,14 @@ import { EventQueue } from '@/engine/core/EventBus';
 import type { EngineState } from '@/engine/core/EngineState';
 import type { AnyEvent } from '@/engine/core/EngineEvent';
 import type { ISystem } from '@/engine/core/ISystem';
-import { IRenderer } from '@/deviceOutput/graphics/IRenderer';
-import { IScreenRenderer } from '@/deviceOutput/graphics/IScreenRenderer';
-import { IEffectRenderer } from '@/deviceOutput/graphics/effects/IEffectRenderer';
-import { ISoundPlayer } from '@/deviceOutput/audio/eventBasedSounds/ISoundPlayer';
-import { IInputInjector } from '@/deviceInput/IInputInjector';
-import { ICameraRenderAPI } from '@/deviceOutput/graphics/common/ICameraRenderAPI';
-import { IScreenRenderAPI } from '@/deviceOutput/graphics/common/IScreenRenderAPI';
-import { IContinuousSoundPlayer } from '@/deviceOutput/audio/continuousSounds/IContinuousSoundPlayer';
+import { IRenderer } from '@/engine/deviceOutput/graphics/IRenderer';
+import { IScreenRenderer } from '@/engine/deviceOutput/graphics/IScreenRenderer';
+import { IEffectRenderer } from '@/engine/deviceOutput/graphics/effects/IEffectRenderer';
+import { ISoundPlayer } from '@/engine/deviceOutput/audio/ISoundPlayer';
+import { IInputInjector } from '@/engine/deviceInput/IInputInjector';
+import { ICameraRenderAPI } from '@/engine/deviceOutput/graphics/common/ICameraRenderAPI';
+import { IScreenRenderAPI } from '@/engine/deviceOutput/graphics/common/IScreenRenderAPI';
+import { IContinuousSoundPlayer } from '@/engine/deviceOutput/audio/IContinuousSoundPlayer';
 
 export class GameLoop<S extends EngineState, E extends AnyEvent> {
   private lastTime = 0;

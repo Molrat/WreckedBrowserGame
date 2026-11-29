@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "check:engine": "node scripts/check-engine-imports.mjs",
+    "build": "node scripts/check-engine-imports.mjs && vite build",
     "preview": "vite preview",
     "test": "vitest"
   },

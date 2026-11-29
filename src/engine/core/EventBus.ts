@@ -1,4 +1,4 @@
-import type { AnyEvent, EngineEvent } from './EngineEvent';
+import type { AnyEvent, EngineEvent } from '@/engine/core/EngineEvent';
 
 // What systems see: they can only emit.
 export interface EventBus<E extends AnyEvent = EngineEvent> {

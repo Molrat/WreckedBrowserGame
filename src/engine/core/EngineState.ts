@@ -1,6 +1,6 @@
-import type { Identifiable } from '@/game/state/components/Identifiable';
-import type { InputState } from '@/game/state/input/InputState';
-import type { Camera } from '@/game/state/components/camera/Camera';
+import type { Identifiable } from '@/engine/state/components/Identifiable';
+import type { InputState } from '@/engine/state/input/InputState';
+import type { Camera } from '@/engine/state/components/camera/Camera';
 
 // The part of the game state the engine knows about. Games extend this with their own fields.
 export type EngineState = {

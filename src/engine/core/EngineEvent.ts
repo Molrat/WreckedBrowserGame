@@ -1,4 +1,4 @@
-import type { Vector2 } from '@/math/Vector2';
+import type { Vector2 } from '@/engine/math/Vector2';
 
 // Events emitted by engine systems. Games define their own event union that includes these.
 export type EngineEvent =
