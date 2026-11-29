@@ -16,7 +16,7 @@ export class SettingsMenuRenderer implements IScreenRenderer {
 
         NeonTextDrawer.drawNeonText(draw, 'GET READY', w / 2, 40, '#ffffff', '#00ffff', 'bold 36px Arial, sans-serif', 10, 6, 3);
 
-        SettingsToggleDrawer.draw(draw, gameState.settings, gameState.ui.settingsMenu.selectedIndex, w * 0.25, h * 0.25);
+        SettingsToggleDrawer.draw(draw, gameState, w * 0.25, h * 0.25);
 
         NeonTextDrawer.drawNeonText(draw, 'CONTROLS', w * 0.7, h * 0.25, '#ffffff', '#00ffff', 'bold 22px Arial, sans-serif', 8, 5, 3);
         ControllerDiagramDrawer.draw(draw, w * 0.7, h * 0.55);

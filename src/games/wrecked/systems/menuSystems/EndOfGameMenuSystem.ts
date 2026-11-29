@@ -1,6 +1,7 @@
 import type { GameState } from '@/games/wrecked/state/GameState';
 import type { ISystem } from '@/games/wrecked/systems/ISystem';
 import type { EventBus } from '@/games/wrecked/events/EventBus';
+import { justPressed } from '@/engine/state/input/gamepadButtons';
 import { isPlayer } from '@/games/wrecked/queries/Player/isPlayer';
 import { StateInitializer } from '@/games/wrecked/state/StateInitializer';
 
@@ -12,8 +13,7 @@ export class EndOfGameMenuSystem implements ISystem {
 
     // Toggle ready state when triangle is pressed
     for (const player of players) {
-      const justPressedTriangle = player.currentGamepad.triangle && !player.previousGamepad.triangle;
-      if (justPressedTriangle) {
+      if (justPressed(player.currentGamepad, player.previousGamepad, 'triangle')) {
         player.readyForNextRound = !player.readyForNextRound;
       }
     }

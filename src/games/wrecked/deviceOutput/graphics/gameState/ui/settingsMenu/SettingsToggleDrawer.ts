@@ -1,22 +1,15 @@
 import type { IScreenRenderAPI } from "@/engine/deviceOutput/graphics/common/IScreenRenderAPI";
-import type { GameSettings } from "@/games/wrecked/state/ui/GameSettings";
+import type { GameState } from "@/games/wrecked/state/GameState";
 import { NeonTextDrawer } from "@/engine/deviceOutput/graphics/common/NeonTextDrawer";
+import { ListMenuDrawer } from "@/engine/ui/menu/ListMenuDrawer";
+import { SETTINGS_MENU } from "@/games/wrecked/ui/settingsMenu";
 
 export class SettingsToggleDrawer {
-    static draw(api: IScreenRenderAPI, settings: GameSettings, selectedIndex: number, x: number, y: number): void {
+    static draw(api: IScreenRenderAPI, state: GameState, x: number, y: number): void {
         NeonTextDrawer.drawNeonText(api, 'SETTINGS', x, y, '#ffffff', '#00ffff', 'bold 22px Arial, sans-serif', 8, 5, 3);
 
-        const toggleY = y + 50;
-        const isSelected = selectedIndex === 0;
-        const isOn = settings.carouselEnabled;
-        const color = isOn ? '#ff69b4' : '#555577';
-        const glow = isOn ? '#ff69b4' : '#888899';
-        const prefix = isSelected ? '▸ ' : '  ';
-        const label = `${prefix}CAROUSEL: ${isOn ? 'ON' : 'OFF'}`;
+        const bottom = ListMenuDrawer.draw(api, state, SETTINGS_MENU, x, y + 50);
 
-        NeonTextDrawer.drawNeonText(api, label, x, toggleY, '#ffffff', glow, 'bold 18px Arial, sans-serif', 6, 3, 2);
-
-        const helpY = toggleY + 40;
-        api.drawCenteredText('[↑/↓] navigate   [✕] toggle', { x, y: helpY }, '#bbbbdd', '16px Arial, sans-serif');
+        api.drawCenteredText('[↑/↓] navigate   [✕] toggle', { x, y: bottom + 8 }, '#bbbbdd', '16px Arial, sans-serif');
     }
 }

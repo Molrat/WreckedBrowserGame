@@ -1,6 +1,7 @@
 import { EventBus } from "@/games/wrecked/events/EventBus";
 import { GameState } from "@/games/wrecked/state/GameState";
 import { PlayerConnectionState } from "@/games/wrecked/state/ui/StartMenuState";
+import { justPressed } from "@/engine/state/input/gamepadButtons";
 import { ISystem } from "@/games/wrecked/systems/ISystem";
 
 export class StartMenuSystem implements ISystem {
@@ -23,16 +24,14 @@ export class StartMenuSystem implements ISystem {
             // Find slot for this controller index-based id, if any
             let slot = connections.findIndex(pc => pc.controllerId === controller.id);
             if (slot === -1) {
-                const previousCross = state.input.previousGamepads[index]?.cross || false;
-                 if (controller.cross && !previousCross) {
+                if (justPressed(controller, state.input.previousGamepads[index], 'cross')) {
                     this.connectPlayer(connections, controller.id, eventBus);
                 }
             }
             // If found, check for ready
             else{
                 if (connections[slot].status === 'joined') {
-                    const previousTriangle = state.input.previousGamepads[index]?.triangle || false;
-                    if (controller.triangle && !previousTriangle) {
+                    if (justPressed(controller, state.input.previousGamepads[index], 'triangle')) {
                         this.readyPlayer(connections[slot], slot, eventBus, connections.length);
                     }
                 }

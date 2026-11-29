@@ -36,7 +36,8 @@ import { AspectRatioInjector } from '@/engine/deviceInput/windowInput/AspectRati
 import { CameraSystem } from '@/engine/systems/camera/CameraSystem';
 import { CAMERA_CONSTANTS } from '@/games/wrecked/deviceOutput/config/cameraConstants';
 import { StartMenuSystem } from '@/games/wrecked/systems/menuSystems/StartMenuSystem';
-import { SettingsMenuSystem } from '@/games/wrecked/systems/menuSystems/SettingsMenuSystem';
+import { ListMenuSystem } from '@/engine/ui/menu/ListMenuSystem';
+import { SETTINGS_MENU } from '@/games/wrecked/ui/settingsMenu';
 import { AssignButtonsToPlayerSystem } from '@/engine/systems/gamePadSystems/AssignButtonsToPlayerSystem';
 import { CarControlSystem } from '@/games/wrecked/systems/CarSystems/carControlSystem/CarControlSystem';
 import { DriveIntentComputer } from '@/games/wrecked/systems/CarSystems/carControlSystem/driveIntentComputer/DriveIntentComputer';
@@ -142,7 +143,7 @@ const whenPlaying = (system: ISystem<GameState, GameEvent>) => runWhen(isPlaying
 const systems: ISystem<GameState, GameEvent>[] = [
     new IntroMenuSystem(),
     new StartMenuSystem(),
-    new SettingsMenuSystem(),
+    new ListMenuSystem(SETTINGS_MENU),
     new InbetweenLevelsMenuSystem(),
     new EndOfGameMenuSystem(),
     new AssignButtonsToPlayerSystem(),
