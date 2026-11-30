@@ -2,7 +2,7 @@ import { defineConfig } from 'vite'
 import path from 'node:path'
 
 export default defineConfig({
-  base: '/WreckedBrowserGame/',  // ← YOUR REPO NAME HERE
+  base: '/',  // served at the root of https://polygoniac.com
 
   resolve: {
     alias: {

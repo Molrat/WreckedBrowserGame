@@ -1,0 +1,24 @@
+# polygoniac.com's file server. Plain HTTP on 127.0.0.1:8082 only: the server's shared edge Caddy terminates TLS and
+# forwards here (/srv/edge/sites/polygoniac.caddy). /srv/current is the live release, swapped by deploy.sh.
+{
+	auto_https off
+}
+
+:80 {
+	root * /srv/current
+	encode zstd gzip
+
+	# Vite names every built asset by its content hash: a file at a path never changes.
+	handle /assets/* {
+		@exists file
+		header @exists Cache-Control "public, max-age=31536000, immutable"
+		file_server
+	}
+
+	handle {
+		header Cache-Control "no-cache"
+		file_server {
+			hide .own-assets
+		}
+	}
+}

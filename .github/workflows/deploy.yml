@@ -1,13 +1,20 @@
-name: Deploy to GitHub Pages
+name: Deploy to polygoniac.com
+
+# Builds the game and puts it live on the shared VPS behind https://polygoniac.com.
+# The key in POLYGONIAC_DEPLOY_KEY can only run /srv/polygoniac/deploy.sh on the server (authorized_keys forced command):
+# it reads the site as a .tar.gz on stdin, unpacks it beside the live release and swaps it in one step. See deploy/README.md.
 
 on:
   push:
     branches: [ "main" ]
+  workflow_dispatch:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
 
 jobs:
   build-and-deploy:
@@ -28,13 +35,15 @@ jobs:
       - name: Build
         run: npm run build
 
-      - name: Setup Pages
-        uses: actions/configure-pages@v5
-
-      - name: Upload artifact
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: ./dist
-
-      - name: Deploy
-        uses: actions/deploy-pages@v4
+      - name: Deploy to the VPS
+        env:
+          DEPLOY_KEY: ${{ secrets.POLYGONIAC_DEPLOY_KEY }}
+          # The server's own host key, so the deploy cannot be sent to anything pretending to be it.
+          KNOWN_HOST: "85.215.172.82 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHZ37Ojvifj0jv5itMzw30JYjppfAP0VhiMEssD1sUIN"
+        run: |
+          set -euo pipefail
+          mkdir -p ~/.ssh
+          printf '%s\n' "$DEPLOY_KEY" > ~/.ssh/deploy
+          chmod 600 ~/.ssh/deploy
+          printf '%s\n' "$KNOWN_HOST" > ~/.ssh/known_hosts
+          tar -C dist -czf - . | ssh -i ~/.ssh/deploy polygoniac-deploy@85.215.172.82 "$GITHUB_SHA"
