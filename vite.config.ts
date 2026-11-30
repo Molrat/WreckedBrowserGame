@@ -10,6 +10,16 @@ export default defineConfig({
     },
   },
 
+  // Every page of the site: the game list at / and one page per game at /<game>/.
+  build: {
+    rollupOptions: {
+      input: {
+        main: path.resolve(process.cwd(), 'index.html'),
+        'void-racer': path.resolve(process.cwd(), 'void-racer/index.html'),
+      },
+    },
+  },
+
   server: {
     port: 5173,
     open: true,
