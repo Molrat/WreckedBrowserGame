@@ -5,19 +5,65 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Polygoniac</title>
     <style>
-      body { margin: 0; min-height: 100vh; background: #0a0a14; color: #fff; font-family: Arial, sans-serif;
-             display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2rem; }
-      h1 { margin: 0; font-size: 3rem; color: #fff; text-shadow: 0 0 12px #00ffff; }
-      ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 1rem; }
-      a { color: #fff; font-size: 1.5rem; font-weight: bold; text-decoration: none; text-shadow: 0 0 8px #ff00ff; }
-      a:hover, a:focus { text-shadow: 0 0 16px #ff00ff; }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; min-height: 100%; background: #07040f; }
+      body { color: #fff; font-family: "Trebuchet MS", Arial, sans-serif; overflow-x: hidden; }
+      #bg { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 0; }
+      main { position: relative; z-index: 1; min-height: 100vh; padding: 2rem 1rem;
+             display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2.5rem; }
+      header { text-align: center; }
+      h1 { margin: 0; font-size: clamp(2.5rem, 9vw, 6rem); letter-spacing: 0.15em; color: #fff;
+           text-shadow: 0 0 6px #fff, 0 0 20px #00ffff, 0 0 44px #00ffff, 0 0 80px #00b3ff;
+           animation: flicker 6s infinite; }
+      .tagline { margin: 0.5rem 0 0; font-size: 1.1rem; letter-spacing: 0.3em; text-transform: uppercase;
+                 color: #ff9dff; text-shadow: 0 0 10px #ff00ff; }
+      h2 { margin: 0 0 1.25rem; text-align: center; font-size: 1.1rem; letter-spacing: 0.35em;
+           text-transform: uppercase; color: #39ff14; text-shadow: 0 0 10px #39ff14; }
+      .games { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 1.5rem; }
+      .card { display: flex; flex-direction: column; gap: 0.5rem; width: 18rem; padding: 1.5rem; border-radius: 6px;
+              background: rgba(10, 6, 24, 0.7); backdrop-filter: blur(3px); text-decoration: none; color: #fff;
+              border: 2px solid var(--neon); box-shadow: 0 0 12px var(--neon), inset 0 0 12px rgba(255, 255, 255, 0.05);
+              transition: transform 0.15s, box-shadow 0.15s; }
+      a.card:hover, a.card:focus-visible { transform: translateY(-4px) scale(1.03); outline: none;
+              box-shadow: 0 0 28px var(--neon), 0 0 60px var(--neon), inset 0 0 18px rgba(255, 255, 255, 0.1); }
+      .card .name { font-size: 1.8rem; font-weight: bold; letter-spacing: 0.08em; text-shadow: 0 0 12px var(--neon); }
+      .card .desc { color: #cfd; font-size: 0.95rem; line-height: 1.4; }
+      .card .play { margin-top: 0.5rem; font-weight: bold; letter-spacing: 0.2em; color: var(--neon); text-shadow: 0 0 8px var(--neon); }
+      .card.soon { --neon: #555a7a; border-style: dashed; box-shadow: none; opacity: 0.7; justify-content: center; text-align: center; }
+      .card.soon .name { text-shadow: none; color: #8a90b0; }
+      footer { font-size: 0.85rem; color: #8a90b0; text-align: center; }
+      @keyframes flicker { 0%, 18%, 22%, 62%, 64%, 100% { opacity: 1; } 20%, 63% { opacity: 0.75; } }
+      @media (prefers-reduced-motion: reduce) { h1 { animation: none; } }
     </style>
   </head>
   <body>
-    <h1>POLYGONIAC</h1>
-    <!-- One entry per game in src/games; each game's page lives in a top-level folder of the same name. -->
-    <ul>
-      <li><a href="/void-racer/">VOID RACER</a></li>
-    </ul>
+    <canvas id="bg"></canvas>
+    <main>
+      <header>
+        <h1>POLYGONIAC</h1>
+        <p class="tagline">A collection of polygon games</p>
+      </header>
+      <section>
+        <h2>Choose a game</h2>
+        <!-- One entry per game in src/games; each game's page lives in a top-level folder of the same name. -->
+        <ul class="games">
+          <li>
+            <a class="card" style="--neon:#00ffff" href="/void-racer/">
+              <span class="name">VOID RACER</span>
+              <span class="desc">Local multiplayer car combat on floating platforms. Grab weapons, boost, and push your friends into the void.</span>
+              <span class="play">PLAY &#9654;</span>
+            </a>
+          </li>
+          <li>
+            <div class="card soon">
+              <span class="name">MORE GAMES</span>
+              <span class="desc">More games are coming to Polygoniac.</span>
+            </div>
+          </li>
+        </ul>
+      </section>
+      <footer>Controller recommended &middot; Void Racer is one of many games on Polygoniac</footer>
+    </main>
+    <script type="module" src="/src/home/main.ts"></script>
   </body>
 </html>

@@ -18,6 +18,11 @@ export class MusicPlayer implements IContinuousSoundPlayer {
 
   constructor() {
     this.menuTrack = this.createAudio(menuMusicUrl);
+    // Continue the menu music where the Polygoniac home page left off.
+    const homeTime = Number(sessionStorage.getItem('polygoniac.menuMusicTime'));
+    if (homeTime > 0) {
+      this.menuTrack.addEventListener('loadedmetadata', () => { this.menuTrack.currentTime = homeTime; }, { once: true });
+    }
     this.levelTracks = this.shuffled([levelTrack1Url, levelTrack2Url, levelTrack3Url].map(u => this.createAudio(u)));
     this.addGestureListeners();
   }
