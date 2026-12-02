@@ -37,6 +37,15 @@ const BODY_SHAPE: Vector2[] = [
 ];
 
 export class ControllerShapeDrawer {
+    /** Just the outline of the controller body, scaled; centered on (cx, cy). */
+    static drawContour(api: IScreenRenderAPI, cx: number, cy: number, scale: number, color: string): void {
+        api.drawPolygon({
+            shape: BODY_SHAPE.map(p => ({ x: p.x * scale, y: p.y * scale })),
+            position: { x: cx, y: cy }, orientation: 0,
+            fillColor: 'rgba(0,0,0,0)', borderColor: color, borderWidth: 2, depth: 0,
+        });
+    }
+
     static drawBody(api: IScreenRenderAPI, cx: number, cy: number): void {
         api.drawPolygon({
             shape: BODY_SHAPE, position: { x: cx, y: cy - 15 }, orientation: 0,

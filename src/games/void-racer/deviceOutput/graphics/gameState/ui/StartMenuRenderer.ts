@@ -4,6 +4,7 @@ import type { IScreenRenderAPI } from "@/engine/deviceOutput/graphics/common/ISc
 import type { Vector2 } from "@/engine/math/Vector2";
 import { NeonTextDrawer } from "@/engine/deviceOutput/graphics/common/NeonTextDrawer";
 import { PLAYER_COLOR_PALETTE } from "@/games/void-racer/config/carAppearanceConstants";
+import { ControllerShapeDrawer } from "@/games/void-racer/deviceOutput/graphics/common/controllerDiagram/ControllerShapeDrawer";
 import { StartMenuSlotLayout } from "@/games/void-racer/deviceOutput/graphics/gameState/ui/StartMenuSlotLayout";
 export class StartMenuRenderer implements IScreenRenderer {
 
@@ -44,7 +45,12 @@ export class StartMenuRenderer implements IScreenRenderer {
                 depth: 0,
             });
 
-            const label = st === 'notJoined' ? 'Press X to join' : st === 'joined' ? 'Press Δ to start' : 'READY!';
+            const label = st === 'notJoined' ? 'Press X (or A) to join' : st === 'joined' ? 'Press Δ to start' : 'READY!';
+
+            // Controller contour so people know a controller is needed (body is ~280x157 units)
+            const scale = Math.min(0.5, (rectW * 0.5) / 280, (rectH * 0.22) / 157);
+            const contourColor = st === 'notJoined' ? playerColor : '#111111';
+            ControllerShapeDrawer.drawContour(draw, x + rectW / 2, y + rectH * 0.22, scale, contourColor);
 
             if (st === 'notJoined') {
                 // Dark tile: bright neon text with glow
