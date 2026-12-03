@@ -9,7 +9,7 @@ systems ──emit──▶ EventQueue ──drain once per frame──▶ sound
 
 ## Defining events
 
-The engine's events ([EngineEvent.ts](../../src/engine/core/EngineEvent.ts)) are a discriminated union on `type`:
+The engine's events ([EngineEvent.ts](../../../src/engine/core/EngineEvent.ts)) are a discriminated union on `type`:
 
 ```ts
 export type EngineEvent =
@@ -46,7 +46,7 @@ The game loop owns the `EventQueue` (which also has `drain()`), created in `main
 
 ## Sound
 
-Two kinds of player ([deviceOutput/audio/](../../src/engine/deviceOutput/audio/)):
+Two kinds of player ([deviceOutput/audio/](../../../src/engine/deviceOutput/audio/)):
 
 | Interface | Input | Use for | Example |
 |-----------|-------|---------|---------|
@@ -81,7 +81,7 @@ export interface IEffectRenderer<E extends AnyEvent = EngineEvent> {
 
 It gets **events only, no state**. It receives a render API through its **constructor**: `ICameraRenderAPI` for effects in the world (explosion at a world position), `IScreenRenderAPI` for UI effects (a menu slot flashing).
 
-Because an event arrives in one frame only, an effect that lasts longer keeps its own animation list. The pattern is always **ingest → draw → prune** (from [PlayerDeathEffectRenderer.ts](../../src/games/void-racer/deviceOutput/graphics/effects/deathExplosion/PlayerDeathEffectRenderer.ts)):
+Because an event arrives in one frame only, an effect that lasts longer keeps its own animation list. The pattern is always **ingest → draw → prune** (from [PlayerDeathEffectRenderer.ts](../../../src/games/void-racer/deviceOutput/graphics/effects/deathExplosion/PlayerDeathEffectRenderer.ts)):
 
 ```ts
 export class PlayerDeathEffectRenderer implements IEffectRenderer<GameEvent> {

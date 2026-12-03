@@ -1,6 +1,6 @@
 # 3. The game loop
 
-`GameLoop<S, E>` ([src/engine/core/GameLoop.ts](../../src/engine/core/GameLoop.ts)) runs once per `requestAnimationFrame`. The game builds every part in its `main.ts` and passes them in; the loop only calls them in a fixed order.
+`GameLoop<S, E>` ([src/engine/core/GameLoop.ts](../../../src/engine/core/GameLoop.ts)) runs once per `requestAnimationFrame`. The game builds every part in its `main.ts` and passes them in; the loop only calls them in a fixed order.
 
 ## One frame
 

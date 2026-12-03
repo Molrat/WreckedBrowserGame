@@ -1,73 +1,19 @@
-# Copilot Instructions for TypeScript ECS-Style Game
+# Instructions for AI assistants
 
-Read docs/architecture/README.md first: it is the full, authoritative description of the engine and its rules.
+Read [docs/architecture/README.md](../docs/architecture/README.md) first. It is the full, authoritative description of the architecture and its rules:
 
-## 1. Core Principles
+- [principles.md](../docs/architecture/principles.md): coding standards for every folder.
+- [ecs/](../docs/architecture/ecs/README.md): the ECS engine (`src/engine`) and how to build a game on it (`src/games/<game>`).
 
-### Data-Oriented / Functional Style !!!IMPORTANT!!!
-- Entity component system (ECS) architecture. PLEASE STICK WITH THIS AT ALL COST.
-- GameState is plain data build from type objects (no classes or interfaces)
-- Systems manipulate GameState. They apply logic via INTERFACES.
-- Queries filter entities by interface to feed the logic of systems
-- Systems can emit events to event bus.
-- Events are used for side effects that do not affect the game state!
-- GameState rendering reads GameState ONLY.
-- Effects rendering read events ONLY.
-- soundplayers read events ONLY.
-- Special input systems read IO to change gameState (current and previous controls are part of the gamestate).
+When code disagrees with those docs, the docs win: don't copy the deviation, and fix it if you touch that code.
 
-### STRICT RULES:
-- NEVER USE ANY TYPE!!
-- KEEP ALL FILES SMALLER THAN 100 LINES! SMALLER IF POSSIBLE!!
-- COMPOSITION OF GAMESTATE ONLY VIA INTERSECTIONS OF TYPES (&)!
-- SYSTEMS ONLY USE QUERIES TO FILTER ENTITIES!!
-- SYSTEMS ONLY APPLY LOGIC ON FILTERED ENTITIES VIA INTERFACES AS INPUT!!
-- COMPOSITION TYPES ARE NOT ALLOWED IN SYSTEMS ONLY INTERFACES!!
-- EACH QUERY HAS ITS OWN FOLDER FOR A QUERY FUNCTION AND THE RESULTING INTERFACE.
-- QUERIES RETURN LIST OF INTERFACES, NOT TYPES!!
-- RENDERING DONE AS MUCH AS POSSIBLE VIA COMMON RENDERING HELPERS.
-- RENDERERS ARE NOT ALLOWED TO DIRECTLY CALL METHODS ON CTX!! CREATE NEW STATIC HELPER FUNCTION IN COMMON FOLDERIF NEEDED.
-- SEE GAMELOOP.TS FOR FLOW OF LOGIC.
-- All rendering is done using HTML Canvas 2D context (CanvasRenderingContext2D).
-- BUILD HELPER FUNCTIONS IN COMMON FOLDER FOR RENDERING REPETITIVE SHAPES/OBJECTS.
-- NEVER multiple classes/types/interfaces in one file.
-- BREAK FUNCTIONS AND CLASSES INTO SMALLER ONES, ALWAYS!!
+## The rules you must never break
 
-## 3. Folder Structure
-
-src/
-├─ game/
-│  ├─ state/          # Pure data: entities & components
-│  │  ├─ GameState.ts # type containing entire state of the game
-│  │  ├─ components/  # Identifiable.ts, Movable.ts, Damageable.ts
-│  │  └─ entities/    # Player.ts, Enemy.ts, Projectile.ts
-│  ├─ systems/        # Game logic systems
-│  ├─ queries/        # Runtime type guards (e.g., IMovable) for filtering entities for systems
-│  ├─ loop/           # Game loop orchestration
-│  ├─ events/         # Side-effect events
-│  └─ config/         # Constants, balance
-├─ deviceInput/       # Input buffer / adapters
-├─ deviceOutput/      # Output: rendering, sound
-│  ├─ render/
-│  │  ├─ common/
-│  │  ├─ effects/
-│  │  ├─ gameState/  # Rendering based on GameState
-│  │  |  ├─ ui/      # UI rendering (HUD, menus)
-│  │  |  ├─ world/   # world and entity rendering
-│  ├─ soundPlayers/         
-│  ├─ effects/        # Event-driven visual effects / animations
-├─ soundPlayers/      # Event-driven sound playback systems
-├─ math/              # Vector math, collision functions
-├─ assets/            # Sprites, sounds, other assets
-├─ utils/             # Utility functions, id generators, RNG
-└─ main.ts
-
-Tests folder mirrors game/systems for clarity.
-Queries are separate from systems for runtime filtering.
-Input adapters live outside GameState.
-
-Examples:
-
-function isMovable(e: Entity): e is Entity & IMovable {
-  return 'position' in e && 'velocity' in e;
-}
+- **ECS.** All game data lives in one plain-data state object, built only from `type`s joined with `&`. No classes or methods in state.
+- **Systems** hold the logic. They find entities only through queries (`queries/X/isX.ts` + `IX.ts`) and work only on the query's interface.
+- **Events are for side effects only** (sound, visual effects). Nothing that reads events may change state.
+- **Renderers never call `CanvasRenderingContext2D` directly.** Add a static helper in `deviceOutput/graphics/common/` instead.
+- **The engine never imports from outside `src/engine`.** `npm run check:engine` enforces this.
+- **Never use `any`.** One class, type or interface per file. Files under 100 lines.
+- **New dependencies and architectural changes are discussed first.**
+- **After every change,** update the docs and tests that cover it.

@@ -31,7 +31,7 @@ y: canvas.height - (world.y - camBottom) * scale,   // the flip
 
 ## The camera
 
-`state.camera` ([Camera.ts](../../src/engine/state/components/camera/Camera.ts)) is plain state in world units:
+`state.camera` ([Camera.ts](../../../src/engine/state/components/camera/Camera.ts)) is plain state in world units:
 
 ```ts
 export type Camera = {
