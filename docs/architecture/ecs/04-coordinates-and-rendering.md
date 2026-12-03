@@ -45,7 +45,7 @@ export type Camera = {
 - `scale = canvas.width / camera.width` pixels per meter. Keep `width / height` equal to `state.aspectRatio`, or the vertical scale won't match.
 - `CameraSystem(config)` moves the camera every frame: it frames all entities with the `CameraTarget` component (plus a margin that grows with speed in the direction of travel) and eases toward that box with `smoothDamp`. Config (`marginMeters`, `smoothTime`, `rearMarginFraction`, `sideMarginFraction`) comes from the game.
 - A game that wants a different camera writes its own camera system that sets `state.camera`. Renderers never move the camera.
-- The game loop calls `cameraDraw.beginFrame(state.camera)` before world renderers, so every world draw call in a frame uses the same camera.
+- The presentation calls `cameraDraw.beginFrame(state.camera)` before world renderers, so every world draw call in a frame uses the same camera.
 
 ## Two kinds of renderer
 

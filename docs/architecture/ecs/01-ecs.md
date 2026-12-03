@@ -12,18 +12,31 @@ The engine uses an Entity Component System. In this codebase that means:
 
 ## State
 
-`EngineState` ([src/engine/core/EngineState.ts](../../../src/engine/core/EngineState.ts)) is the part of the state the engine knows about:
+`EngineState` ([src/engine/core/EngineState.ts](../../../src/engine/core/EngineState.ts)) is the part of the state the engine knows about. It has two halves:
 
 ```ts
-export type EngineState = {
-  input: InputState;          // current and previous gamepads, written by input injectors
-  entities: Identifiable[];   // every live entity
+export type EngineState = EngineSimState & EngineLocalState;
+
+// Simulation state: what systems step. In online play the host's copy is sent to every client.
+export type EngineSimState = {
+  entities: Identifiable[];     // every live entity
   deadEntities: Identifiable[]; // removed entities a game may want back (e.g. players between rounds)
-  time: { total: number };    // seconds since start, advanced by the game loop
-  camera: Camera;             // world-space camera, moved by CameraSystem
-  aspectRatio: number;        // window width / height, written by AspectRatioInjector
+  time: { total: number };      // seconds since start, advanced by the simulation
+  seatInputs: SeatInput[];      // each player seat's input for this step (see 06-input.md)
+  rngState: number;             // the random generator's state (utils/random.ts)
+  nextEntityId: number;         // the id counter (utils/id.ts)
+};
+
+// Local state: belongs to one client, never sent to anyone.
+export type EngineLocalState = {
+  input: InputState;            // raw devices, written by input injectors
+  camera: Camera;               // world-space camera, moved by CameraSystem (a view system)
+  aspectRatio: number;          // window width / height, written by AspectRatioInjector
 };
 ```
+
+- **Systems read and write simulation state only.** Raw input reaches them through `seatInputs`, never through `state.input`.
+- **Randomness and ids come from the state.** Simulation code calls `random()` from `utils/random.ts`, never `Math.random()`, and `nextId()` from `utils/id.ts`. The simulation loads their state from `rngState` / `nextEntityId` before a step and saves it after (`withSimulationContext`), so a copy of the state continues exactly the same way. Rendering and sound may use `Math.random()`.
 
 A game extends it by intersection and adds its own fields (UI, settings, round info):
 

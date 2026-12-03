@@ -26,7 +26,7 @@ These rules add to the project-wide [principles](../principles.md); they don't r
 5. **Events are for side effects only** (sound, visual effects). Nothing that reads events may change state.
 6. **World coordinates are meters, Y up, angles counterclockwise from +X.** Screen coordinates are pixels, Y down. Never mix them.
 7. **Renderers never touch `CanvasRenderingContext2D`.** They call the render API. If a drawing primitive is missing, add a static helper in `deviceOutput/graphics/common/` and expose it on the API.
-8. **The engine never imports from a game.** `npm run check:engine` enforces this (it also runs in `npm run build`).
+8. **The engine never imports from a game.** `npm run check:layers` enforces this and the other [layer rules](../layers.md) (it also runs in `npm run build`).
 9. **Never use `any`.** One class/type/interface per file. Keep files under 100 lines; split functions and classes early.
 10. **Menus, levels, rounds and scores belong to the game**, not the engine. They are just state plus systems.
 
@@ -35,7 +35,7 @@ These rules add to the project-wide [principles](../principles.md); they don't r
 ```
 src/
 ├─ engine/                 # reusable by every game, imports nothing outside src/engine
-│  ├─ core/                # GameLoop, EngineState, EngineEvent, EventBus, ISystem, runWhen
+│  ├─ core/                # Simulation, Presentation, FixedStepAccumulator, EngineState, EventBus, ISystem, runWhen
 │  ├─ state/               # components/, entities/, input/ (plain data types)
 │  ├─ queries/             # one folder per query: isX.ts + IX.ts
 │  ├─ systems/             # generic systems (physics, camera, weapons, lifespan, gamepads)
@@ -46,7 +46,7 @@ src/
 │  │  │  └─ effects/       # IEffectRenderer
 │  │  └─ audio/            # ISoundPlayer, IContinuousSoundPlayer
 │  ├─ math/                # Vector2, collision, geometry, smoothDamp
-│  └─ utils/               # nextId, randomSign
+│  └─ utils/               # nextId, random, randomSign (simulation-safe)
 ├─ games/<game>/           # one folder per game, same inner layout as the engine plus main.ts
 └─ home/                   # the polygoniac.com game picker page
 <game>/index.html          # the page that hosts the game, served at /<game>/

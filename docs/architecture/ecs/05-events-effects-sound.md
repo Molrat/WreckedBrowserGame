@@ -42,7 +42,7 @@ Systems receive an `EventBus<E>` that only has `emit`:
 eventBus.emit({ type: 'ProjectileFired', projectileType: weapon.projectileType, position: origin });
 ```
 
-The game loop owns the `EventQueue` (which also has `drain()`), created in `main.ts` as `new EventQueue<GameEvent>()`.
+The `Simulation` owns the `EventQueue` (which also has `drain()`) and returns each step's events from `step()`.
 
 ## Sound
 

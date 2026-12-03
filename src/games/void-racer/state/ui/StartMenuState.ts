@@ -4,5 +4,5 @@ export type StartMenuState = {
 
 export type PlayerConnectionState = {
     status: 'notJoined' | 'joined' | 'ready';
-    controllerId?: string | null;
+    seatId?: string | null;
 }

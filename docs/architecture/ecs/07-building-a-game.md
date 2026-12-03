@@ -103,7 +103,6 @@ const screenRenderAPI = new ScreenRenderAPI(ctx);
 // resize canvas to window on load and on 'resize'
 
 const gameState = StateInitializer.createInitialGameState();
-const eventBus = new EventQueue<GameEvent>();
 
 const inputInjectors = [
   new ControllersInjector(new CombinedGamepadProvider([new WebHIDGamepadProvider(), new BrowserGamepadProvider()])),
@@ -115,7 +114,6 @@ const systems: ISystem<GameState, GameEvent>[] = [
   /* menu systems */,
   new AssignButtonsToPlayerSystem(),
   /* intent systems */,
-  new CameraSystem(CAMERA_CONSTANTS),
   /* forces */,
   new CollisionSystem(new SimpleCollisionComputer(COLLISION_CONFIG)),
   new MovementSystem(),
@@ -123,24 +121,29 @@ const systems: ISystem<GameState, GameEvent>[] = [
   new SetPreviousButtonsSystem(),           // always last
 ];
 
+const viewSystems = [new CameraSystem(CAMERA_CONSTANTS)];   // once per frame, local state only
 const renderers = [new MyBackgroundRenderer(), renderWhen(isPlaying, new DepthSortedRenderer())];
 const screenRenderers = [new StartMenuRenderer(), new HudRenderer()];
 const effectRenderers = [new ExplosionEffectRenderer(cameraRenderAPI), new MenuFlashEffect(screenRenderAPI)];
 const soundPlayers = [new GameplaySoundPlayer(audioCache)];
 const continuousSoundPlayers = [new MusicPlayer()];
 
-new GameLoop<GameState, GameEvent>(
-  cameraRenderAPI, screenRenderAPI, gameState, eventBus, inputInjectors,
-  systems, renderers, screenRenderers, effectRenderers, soundPlayers, continuousSoundPlayers,
-).start();
+const simulation = new Simulation<GameState, GameEvent>(systems);
+const presentation = new Presentation<GameState, GameEvent>({
+  cameraDraw: cameraRenderAPI, screenDraw: screenRenderAPI, viewSystems,
+  renderers, screenRenderers, effectRenderers, soundPlayers, continuousSoundPlayers,
+});
+new FrameLoop(gameState, inputInjectors, new IdentitySeatRouter(), simulation, presentation).start();
 ```
+
+`main.ts` is the only file in a game that may import from `src/session` (it is the composition root); see [../layers.md](../layers.md).
 
 ## 5. Engine or game?
 
 Put code in `src/engine` only if **every** game could use it unchanged and it doesn't need to know about any game's state shape, menus or rules. Otherwise it belongs in the game. When in doubt, start in the game and move it later.
 
 When you add to the engine:
-- It must import only from `src/engine` (`npm run check:engine`).
+- It must import only from `src/engine` (`npm run check:layers`).
 - Generic systems take `EngineState` and emit `EngineEvent`. If a game needs to customise behavior, inject an interface (`IProjectileFactory`) or a config, or let the game gate it with `runWhen`.
 
 ## 6. Checklist before you're done
@@ -152,5 +155,6 @@ When you add to the engine:
 - [ ] No renderer touches `ctx`; new primitives went into `common/` helpers + the render API.
 - [ ] Sounds and effects are triggered by events; nothing that reads events changes state.
 - [ ] `SetPreviousButtonsSystem` is the last system.
-- [ ] `npx tsc --noEmit` and `npm run build` pass (the build includes `check:engine`).
+- [ ] Simulation code uses `random()` and `nextId()`, never `Math.random()`.
+- [ ] `npm test` and `npm run build` pass (the build runs the layer check and the type check).
 - [ ] The game page, `vite.config.ts` input and home page card are added.

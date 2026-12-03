@@ -1,5 +1,8 @@
-import { GameLoop } from '@/engine/core/GameLoop';
-import { EventQueue } from '@/engine/core/EventBus';
+import { Simulation } from '@/engine/core/Simulation';
+import { Presentation } from '@/engine/core/Presentation';
+import { FrameLoop } from '@/session/runtime/FrameLoop';
+import { IdentitySeatRouter } from '@/session/input/IdentitySeatRouter';
+import { KeyPressInjector } from '@/engine/deviceInput/keyboardInput/KeyPressInjector';
 import type { GameState } from '@/games/void-racer/state/GameState';
 import type { GameEvent } from '@/games/void-racer/events/eventTypes/GameEvent';
 import type { ISystem } from '@/engine/core/ISystem';
@@ -101,9 +104,6 @@ window.addEventListener('resize', resizeCanvasToViewport);
 
 const gameState = StateInitializer.createInitialGameState();
 
-// EVENTS: Effects and sounds are triggered by events emitted during game update to the bus.
-const eventBus = new EventQueue<GameEvent>();
-
 // DEVICE INPUT: the input injectors read device input such as controllers and inject into gamestate
 const inputInjectors = [
         new ControllersInjector(
@@ -113,6 +113,7 @@ const inputInjectors = [
             ])
         ),
         new AspectRatioInjector(),
+        new KeyPressInjector(),
 ];
 
 const carControlSystem = new CarControlSystem(
@@ -150,7 +151,6 @@ const systems: ISystem<GameState, GameEvent>[] = [
     new DisconnectCheckSystem(),
     new RoundStartSystem(),
     new CountdownSystem(),
-    new CameraSystem(CAMERA_CONSTANTS),
     carControlSystem,
     new FrontWheelEntitySteeringSystem(),
     new DrivingPhysicsSystem(new DrivingPhysicsComputer(pacejkaModel)),
@@ -172,6 +172,11 @@ const systems: ISystem<GameState, GameEvent>[] = [
     new PlayerDeathSystem(),
     new SetPreviousButtonsSystem(),
 ]
+
+// VIEW SYSTEMS: run once per display frame and only move this client's camera.
+const viewSystems: ISystem<GameState, GameEvent>[] = [
+    new CameraSystem(CAMERA_CONSTANTS),
+];
 
 // DEVICE OUTPUT: Renderers, Effects, SoundPlayers
 // DepthSortedRenderer handles both polygons and text, sorted by depth
@@ -215,18 +220,18 @@ const continuousSoundPlayers: IContinuousSoundPlayer[] = [
     new MusicPlayer(),
 ];
 
-// Game loop triggers each frame: input injection -> gamestate update ->gamestate rendering -> effect rendering -> sound playing 
-const loop = new GameLoop<GameState, GameEvent>(
-    cameraRenderAPI,
-    screenRenderAPI,
-    gameState, 
-    eventBus, 
-    inputInjectors, 
-    systems, 
-    gameStateRenderers,
-    screenRenderers, 
-    effectRenderers, 
+// The simulation steps the game at a fixed 60 Hz; the presentation draws and plays it once per frame.
+// The frame loop owns the clock; until the session layer exists, every gamepad is its own seat.
+const simulation = new Simulation<GameState, GameEvent>(systems);
+const presentation = new Presentation<GameState, GameEvent>({
+    cameraDraw: cameraRenderAPI,
+    screenDraw: screenRenderAPI,
+    viewSystems,
+    renderers: gameStateRenderers,
+    screenRenderers,
+    effectRenderers,
     soundPlayers,
-    continuousSoundPlayers);
+    continuousSoundPlayers,
+});
 
-loop.start();
+new FrameLoop(gameState, inputInjectors, new IdentitySeatRouter(), simulation, presentation).start();

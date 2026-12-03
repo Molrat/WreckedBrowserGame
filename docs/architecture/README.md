@@ -7,6 +7,7 @@ Polygoniac is a set of browser games built on one engine. These docs hold the ar
 | Doc | What it covers |
 |-----|----------------|
 | [principles.md](principles.md) | Coding standards that apply to every folder |
+| [layers.md](layers.md) | The top-level folders and which may import which |
 | [ecs/](ecs/README.md) | The ECS engine (`src/engine`) and how to build a game on it (`src/games/<game>`) |
 
 ## Coming with the multiplayer work
@@ -15,7 +16,6 @@ These docs are written in the phase that introduces the code they describe.
 
 | Doc | What it will cover | Phase |
 |-----|--------------------|-------|
-| `layers.md` | The top-level folders and which may import which | 0 |
 | `session/` | Seats, the game contract, input routing, session menus | 1 |
 | `networking/` | Protocol messages, netcode, the relay server, deployment | 4 |
 
