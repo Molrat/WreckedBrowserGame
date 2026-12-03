@@ -10,4 +10,11 @@ export const GAME_REGISTRY: readonly GameEntry[] = [
     color: '#00ffff',
     load: async () => createGameStarter((await import('@/games/void-racer/voidRacerDefinition')).voidRacerDefinition),
   },
+  {
+    id: 'hex-guard',
+    title: 'Hex Guard',
+    description: 'Co-op twin-stick defence. Guard the hexagon core against ever bigger waves of polygons.',
+    color: '#ff00ff',
+    load: async () => createGameStarter((await import('@/games/hex-guard/hexGuardDefinition')).hexGuardDefinition),
+  },
 ];

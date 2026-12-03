@@ -5,6 +5,7 @@ The whole site is one page (`index.html`, code in `src/app`): the home page offe
 
 Games (one folder per game in `src/games`, listed in `src/app/games/gameRegistry.ts`):
 - **Void Racer** (`src/games/void-racer`, at `/#/play/void-racer`; the old `/void-racer/` link redirects there)
+- **Hex Guard** (`src/games/hex-guard`, at `/#/play/hex-guard`): co-op twin-stick defence of a hexagon core against waves of polygons
 
 Welcome developer and gamer!
 This is a controller based local multiplayer browser game, made in typescript.

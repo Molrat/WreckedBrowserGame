@@ -1,6 +1,6 @@
 # 7. Building a new game
 
-The worked example is Void Racer (`src/games/void-racer`). Copy its structure, not its content.
+The worked example is Void Racer (`src/games/void-racer`). Copy its structure, not its content. Hex Guard (`src/games/hex-guard`) is a smaller second example: co-op, waves instead of rounds, `'immediate'` joining, a fixed camera and no sound.
 
 ## 1. Folders
 
@@ -45,7 +45,9 @@ export type GameState = EngineState & {
 };
 ```
 
-`StateInitializer.createInitialGameState()` returns every field of `EngineState` (`entities: []`, `deadEntities: []`, `time: { total: 0 }`, `input: { gamePads: [], previousGamepads: [] }`, `camera: {...}`, `aspectRatio: 1`) plus your own.
+`StateInitializer.createInitialGameState()` returns every field of `EngineState` (`entities: []`, `deadEntities: []`, `time: { total: 0 }`, `seatInputs: []`, `rngState: <seed>`, `nextEntityId: 0`, `input: { gamePads: [], keyPressed: false }`, `camera: {...}`, `aspectRatio: 1`) plus your own.
+
+The session calls `createState` **outside** `withSimulationContext` (only `addSeat`, `removeSeat` and `startMatch` run inside it). If your initial state already holds entities (Hex Guard's core), build them inside `withSimulationContext(state, () => …)` so `nextId()` and `random()` use the new state's counter and seed.
 
 ## 3. Menus, levels and rounds
 
@@ -72,6 +74,7 @@ export class RoundResultsSystem implements ISystem {
 ```
 
 - Switching screens = setting `state.ui.openMenu` (or your own phase field). Report it to the session through `getPhase`: `'betweenRounds'` lets waiting players in, `'finished'` ends the match.
+- With `joinPolicy: 'immediate'` the session calls `addSeat` in **any** phase, your results screen included. Make sure a ship added there can't block the match from finishing (in Hex Guard the newcomer simply has to press △/Y too).
 - Gameplay systems are paused with `runWhen(isPlaying, ...)`.
 - Players read their buttons from their `Controllable` (`currentGamepad` / `previousGamepad`). Before a match there are no players: that's the session's lobby.
 - Keep "what happened last step" in state, never in a private field of a system (Void Racer's `MenuTransitionSystem` sets `ui.menuJustClosed`), so a copied state behaves the same.
