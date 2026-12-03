@@ -1,3 +1,3 @@
-import type { MenuCursor } from "@/engine/ui/menu/MenuCursor";
-
-export type SettingsMenuState = MenuCursor;
+export type SettingsMenuState = {
+    selectedIndex: number;
+}
