@@ -6,14 +6,8 @@ const COUNTDOWN_DURATION = 3;
 const GO_DISPLAY_DURATION = 0.5;
 
 export class CountdownSystem implements ISystem {
-  private wasMenuOpen = true;
-
   update(state: GameState, eventBus: EventBus, dt: number): void {
-    const isMenuOpen = state.ui.openMenu !== null;
-    const menuJustClosed = this.wasMenuOpen && !isMenuOpen;
-    this.wasMenuOpen = isMenuOpen;
-
-    if (menuJustClosed) {
+    if (state.ui.menuJustClosed) {
       this.startCountdown(state);
     }
 

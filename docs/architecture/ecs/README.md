@@ -28,7 +28,7 @@ These rules add to the project-wide [principles](../principles.md); they don't r
 7. **Renderers never touch `CanvasRenderingContext2D`.** They call the render API. If a drawing primitive is missing, add a static helper in `deviceOutput/graphics/common/` and expose it on the API.
 8. **The engine never imports from a game.** `npm run check:layers` enforces this and the other [layer rules](../layers.md) (it also runs in `npm run build`).
 9. **Never use `any`.** One class/type/interface per file. Keep files under 100 lines; split functions and classes early.
-10. **Menus, levels, rounds and scores belong to the game**, not the engine. They are just state plus systems.
+10. **Levels, rounds, scores and the game's own screens belong to the game**, not the engine. They are just state plus systems. Lobby, joining, pause and lost-controller screens belong to the [session](../session/README.md).
 
 ## Where things live
 

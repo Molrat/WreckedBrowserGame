@@ -51,92 +51,69 @@ export type GameState = EngineState & {
 
 ## 3. Menus, levels and rounds
 
-The engine has no menu, level or round system. **A menu is ordinary game state plus a system plus a screen renderer**, exactly like a level:
+**The session owns every menu that is the same in all games**: the lobby (joining, ready, game settings), the pause menu, the "watching, joins next round" banner, the lost-controller notice and the scoreboard. A game never draws or handles these; see [../session/](../session/README.md).
+
+A game's **own** screens (between rounds, results, a level intro) are ordinary game state plus a system plus a screen renderer, exactly like a level:
 
 ```ts
 // state/ui/UIState.ts
-export type MenuType = 'start' | 'settings' | 'gameOver' | null;   // null = playing
-export type UIState = { openMenu: MenuType; settingsMenu: SettingsMenuState; /* ... */ };
+export type MenuType = 'lobby' | 'roundResults' | 'gameOver' | null;   // null = playing
 ```
 
 ```ts
-// systems/menuSystems/SettingsMenuSystem.ts
-export class SettingsMenuSystem implements ISystem {
+// systems/menuSystems/RoundResultsSystem.ts
+export class RoundResultsSystem implements ISystem {
   update(state: GameState, eventBus: EventBus, dt: number): void {
-    if (state.ui.openMenu !== 'settings') return;
-    for (let i = 0; i < state.input.gamePads.length; i++) {
-      const pad = state.input.gamePads[i];
-      const prev = state.input.previousGamepads[i];
-      if (justPressed(pad, prev, 'dpadDown')) { /* move cursor */ }
-      if (justPressed(pad, prev, 'triangle')) state.ui.openMenu = null;  // start playing
+    if (state.ui.openMenu !== 'roundResults') return;
+    for (const player of state.entities.filter(isPlayer)) {
+      if (justPressed(player.currentGamepad, player.previousGamepad, 'triangle')) player.ready = true;
     }
+    if (everyoneReady(state)) state.ui.openMenu = null;   // next round
   }
 }
 ```
 
+- Switching screens = setting `state.ui.openMenu` (or your own phase field). Report it to the session through `getPhase`: `'betweenRounds'` lets waiting players in, `'finished'` ends the match.
+- Gameplay systems are paused with `runWhen(isPlaying, ...)`.
+- Players read their buttons from their `Controllable` (`currentGamepad` / `previousGamepad`). Before a match there are no players: that's the session's lobby.
+- Keep "what happened last step" in state, never in a private field of a system (Void Racer's `MenuTransitionSystem` sets `ui.menuJustClosed`), so a copied state behaves the same.
+
+## 4. Wiring: the definition, the instance and `main.ts`
+
+A game gives the session one `GameDefinition` and builds its parts in a `GameInstance` ([../session/game-contract.md](../session/game-contract.md)). Void Racer:
+
 ```ts
-// deviceOutput/graphics/gameState/ui/SettingsMenuRenderer.ts
-export class SettingsMenuRenderer implements IScreenRenderer<GameState> {
-  render(state: GameState, draw: IScreenRenderAPI): void {
-    if (state.ui.openMenu !== 'settings') return;
-    draw.clear();
-    draw.fillBackground('#0a0a14');
-    // draw items from state.ui.settingsMenu
-  }
+// voidRacerDefinition.ts
+export const voidRacerDefinition: GameDefinition<GameState, GameEvent> = {
+  id: 'void-racer', title: 'Void Racer', minPlayers: 1, maxPlayers: 4,
+  joinPolicy: 'nextRound',
+  settings: [{ key: 'carouselEnabled', label: 'Carousel platforms', options: [/* Off, On */], defaultIndex: 0 }],
+  seatColors: PLAYER_COLOR_PALETTE.map(([color]) => color),
+  create: context => new VoidRacerGame(context),
+};
+
+// game/VoidRacerGame.ts
+export class VoidRacerGame implements GameInstance<GameState, GameEvent> {
+  readonly simulation = new Simulation<GameState, GameEvent>(createSystems());
+  readonly presentation = new Presentation(createPresentationParts(context));   // in the constructor
+  createState(settings) { return StateInitializer.createInitialGameState(settings.carouselEnabled === true); }
+  addSeat(state, seat) { state.entities.push(...PlayerFactory.createWithWheels(seat.seatId, seat.colorIndex)); }
+  // removeSeat, startMatch, getPhase, getScores, drawControls
 }
 ```
 
-- Switching screens = setting `state.ui.openMenu` (or your own phase field).
-- Gameplay systems are paused with `runWhen(isPlaying, ...)` in `main.ts`.
-- A menu system that opens on the same frame as the button press that opened it should ignore its first frame (keep a private `wasActive` flag), or the same press triggers twice.
-- Emit events (`StartMenuPlayerJoined`, ...) for menu sounds and flashes.
-
-## 4. `main.ts`
-
-`main.ts` is the only file that names concrete classes. It wires, in this order:
+- `game/createSystems.ts` lists the systems in order; `SetPreviousButtonsSystem` is last.
+- `game/createPresentationParts.ts` builds the view systems (camera), renderers, effects, sounds and music.
+- `main.ts` is the page's composition root and the only file in a game that may import from `src/session` beyond `contract/` ([../layers.md](../layers.md)):
 
 ```ts
-const canvas = document.getElementById('game') as HTMLCanvasElement;
-const ctx = canvas.getContext('2d') as CanvasRenderingContext2D;
-const cameraRenderAPI = new CameraRenderAPI(ctx);
-const screenRenderAPI = new ScreenRenderAPI(ctx);
-// resize canvas to window on load and on 'resize'
-
-const gameState = StateInitializer.createInitialGameState();
-
-const inputInjectors = [
-  new ControllersInjector(new CombinedGamepadProvider([new WebHIDGamepadProvider(), new BrowserGamepadProvider()])),
-  new AspectRatioInjector(),
-];
-
-const isPlaying = (s: GameState) => s.ui.openMenu === null;
-const systems: ISystem<GameState, GameEvent>[] = [
-  /* menu systems */,
-  new AssignButtonsToPlayerSystem(),
-  /* intent systems */,
-  /* forces */,
-  new CollisionSystem(new SimpleCollisionComputer(COLLISION_CONFIG)),
-  new MovementSystem(),
-  /* gameplay, gated: */ runWhen(isPlaying, new LifeSpanSystem()),
-  new SetPreviousButtonsSystem(),           // always last
-];
-
-const viewSystems = [new CameraSystem(CAMERA_CONSTANTS)];   // once per frame, local state only
-const renderers = [new MyBackgroundRenderer(), renderWhen(isPlaying, new DepthSortedRenderer())];
-const screenRenderers = [new StartMenuRenderer(), new HudRenderer()];
-const effectRenderers = [new ExplosionEffectRenderer(cameraRenderAPI), new MenuFlashEffect(screenRenderAPI)];
-const soundPlayers = [new GameplaySoundPlayer(audioCache)];
-const continuousSoundPlayers = [new MusicPlayer()];
-
-const simulation = new Simulation<GameState, GameEvent>(systems);
-const presentation = new Presentation<GameState, GameEvent>({
-  cameraDraw: cameraRenderAPI, screenDraw: screenRenderAPI, viewSystems,
-  renderers, screenRenderers, effectRenderers, soundPlayers, continuousSoundPlayers,
+startLocalSession(voidRacerDefinition, {
+  cameraDraw: new CameraRenderAPI(ctx),
+  screenDraw: new ScreenRenderAPI(ctx),
+  gamepads: new CombinedGamepadProvider([new WebHIDGamepadProvider(), new BrowserGamepadProvider()]),
+  exitToHome: () => { window.location.href = '/'; },
 });
-new FrameLoop(gameState, inputInjectors, new IdentitySeatRouter(), simulation, presentation).start();
 ```
-
-`main.ts` is the only file in a game that may import from `src/session` (it is the composition root); see [../layers.md](../layers.md).
 
 ## 5. Engine or game?
 
@@ -155,6 +132,7 @@ When you add to the engine:
 - [ ] No renderer touches `ctx`; new primitives went into `common/` helpers + the render API.
 - [ ] Sounds and effects are triggered by events; nothing that reads events changes state.
 - [ ] `SetPreviousButtonsSystem` is the last system.
+- [ ] The game exports a `GameDefinition` and draws no lobby, pause or join screens of its own.
 - [ ] Simulation code uses `random()` and `nextId()`, never `Math.random()`.
 - [ ] `npm test` and `npm run build` pass (the build runs the layer check and the type check).
 - [ ] The game page, `vite.config.ts` input and home page card are added.

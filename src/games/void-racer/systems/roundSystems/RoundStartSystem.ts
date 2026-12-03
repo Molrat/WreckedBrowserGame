@@ -7,14 +7,8 @@ import { generateInitialPlatforms } from '@/games/void-racer/systems/platformSys
 import { subtract, vectorToAngle } from '@/engine/math/Vector2';
 
 export class RoundStartSystem implements ISystem {
-  private wasMenuOpen = true;
-
   update(state: GameState, _eventBus: EventBus, _dt: number): void {
-    const isMenuOpen = state.ui.openMenu !== null;
-    const menuJustClosed = this.wasMenuOpen && !isMenuOpen;
-    this.wasMenuOpen = isMenuOpen;
-
-    if (!menuJustClosed) return;
+    if (!state.ui.menuJustClosed) return;
 
     const platforms = state.entities.filter(isPlatform);
     if (platforms.length === 0) {

@@ -1,0 +1,55 @@
+import type { EngineState } from '@/engine/core/EngineState';
+import type { AnyEvent } from '@/engine/core/EngineEvent';
+import type { SessionLoopParts } from '@/session/runtime/SessionLoopParts';
+import type { ClientContext } from '@/session/client/ClientContext';
+import { GameStepper } from '@/session/runtime/GameStepper';
+import { buildSessionView } from '@/session/runtime/buildSessionView';
+
+// Longest frame the presentation and session timers are allowed to see.
+const MAX_FRAME_SECONDS = 0.1;
+
+// Owns the clock of a session played on this machine. Every display frame: read controllers, run the
+// session menus and the host, step the game while a match runs, then draw the game and the session screens.
+export class SessionLoop<S extends EngineState, E extends AnyEvent> {
+  private readonly stepper: GameStepper<S, E>;
+  private readonly context: ClientContext;
+  private lastTime = 0;
+  private wasRunning = false;
+
+  constructor(private readonly parts: SessionLoopParts<S, E>) {
+    this.stepper = new GameStepper<S, E>(parts.game.simulation, parts.router);
+    this.context = {
+      session: parts.host.session,
+      client: parts.clientState,
+      devices: parts.devices,
+      settings: parts.definition.settings,
+      send: command => parts.host.apply(command),
+      feedback: kind => parts.sounds.play(kind),
+      exitToHome: () => parts.exitToHome(),
+    };
+  }
+
+  start(): void {
+    this.lastTime = performance.now();
+    requestAnimationFrame(now => this.tick(now));
+  }
+
+  private tick(now: number): void {
+    const { host, game, devices, client, router } = this.parts;
+    const seconds = Math.min(MAX_FRAME_SECONDS, Math.max(0, (now - this.lastTime) / 1000));
+    this.lastTime = now;
+    devices.poll();
+    client.update(this.context, seconds);
+    host.update(seconds);
+    const state = host.state;
+    for (const injector of this.parts.viewInjectors) injector.injectInputIntoState(state);
+    const running = host.session.phase === 'inGame' && !host.paused;
+    if (running && !this.wasRunning) router.swallowHeldButtons();
+    this.wasRunning = running;
+    const events = this.stepper.run(state, seconds, running);
+    game.presentation.present(state, events, running ? seconds : 0, this.stepper.previousPoses, this.stepper.alpha);
+    const view = buildSessionView(this.parts);
+    for (const screen of this.parts.screens) screen.render(view, this.parts.screenDraw);
+    requestAnimationFrame(next => this.tick(next));
+  }
+}

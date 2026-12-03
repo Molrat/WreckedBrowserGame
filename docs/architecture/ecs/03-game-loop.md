@@ -4,7 +4,7 @@ The engine has no clock. It offers two parts that the game builds in its `main.t
 
 - **`Simulation<S, E>`** ([Simulation.ts](../../../src/engine/core/Simulation.ts)) advances the game by one **fixed step** of 1/60 s: `step(state, dt)` runs the systems and returns the events they emitted. It touches no devices, timers or DOM, so it can run anywhere (a Web Worker, a test, a server).
 - **`Presentation<S, E>`** ([Presentation.ts](../../../src/engine/core/Presentation.ts)) shows the state once per display frame: `present(state, events, frameDt, previousPoses, alpha)`.
-- **`FrameLoop`** ([src/session/runtime/FrameLoop.ts](../../../src/session/runtime/FrameLoop.ts)) owns the clock for a game simulated on this machine. Its `FixedStepAccumulator` turns real time into whole steps.
+- The session's **`SessionLoop`** ([SessionLoop.ts](../../../src/session/runtime/SessionLoop.ts)) owns the clock for a game simulated on this machine; its `GameStepper` uses a `FixedStepAccumulator` to turn real time into whole steps. See [../session/runtime.md](../session/runtime.md) for the whole frame.
 
 ## One display frame
 
@@ -12,15 +12,14 @@ The engine has no clock. It offers two parts that the game builds in its `main.t
 steps = accumulator.advance(seconds since last frame)       0, 1 or more (capped at 5)
 
 for each step:
-  1. Input      inputInjectors[i].injectInputIntoState(state)   devices      → local state
-  2. Seats      router.route(state)                             local input  → state.seatInputs
-  3. Update     previousPoses = capturePoses(state.entities)
+  1. Seats      router.route(state)                             devices      → state.seatInputs
+  2. Update     previousPoses = capturePoses(state.entities)
                 simulation.step(state, 1/60)                    sim state    → sim state (+ events)
                   state.time.total += dt
                   systems[i].update(state, eventBus, dt)
 
 once:
-  4. Present    entities drawn alpha of the way between previousPoses and now (pose interpolation)
+  3. Present    entities drawn alpha of the way between previousPoses and now (pose interpolation)
                 viewSystems[i].update(state, …, frameDt)        sim state    → local state (camera)
                 cameraDraw.beginFrame(state.camera)
                 renderers[i].render(state, cameraDraw)          state        → canvas (world, meters)
@@ -60,7 +59,7 @@ const isPlaying = (s: GameState) => s.ui.openMenu === null;
 const whenPlaying = (system: ISystem<GameState, GameEvent>) => runWhen(isPlaying, system);
 
 const systems = [
-  new StartMenuSystem(),               // checks state.ui.openMenu itself
+  new InbetweenLevelsMenuSystem(),     // checks state.ui.openMenu itself
   whenPlaying(new WeaponPickupSystem(MAX_WEAPONS_PER_CARRIER)),
   // ...
 ];

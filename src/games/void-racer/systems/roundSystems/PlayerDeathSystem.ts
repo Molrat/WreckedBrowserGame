@@ -5,6 +5,7 @@ import { isPlayer } from '@/games/void-racer/queries/Player/isPlayer';
 import type { IPlayer } from '@/games/void-racer/queries/Player/IPlayer';
 import { isMountable } from '@/engine/queries/Mountable/isMountable';
 import { isWheel } from '@/games/void-racer/queries/Mountable/isWheel';
+import { reviveDeadEntities } from '@/games/void-racer/systems/roundSystems/reviveDeadEntities';
 
 const PLACEMENT_POINTS = [6, 3, 1, 0];
 const ROUND_WON_DELAY = 3;
@@ -24,8 +25,7 @@ export class PlayerDeathSystem implements ISystem {
     if (elapsed < ROUND_WON_DELAY) return false;
 
     state.ui.roundWon = null;
-    state.entities.push(...state.deadEntities);
-    state.deadEntities.length = 0;
+    reviveDeadEntities(state);
     const maxPoints = Math.max(...state.entities.filter(isPlayer).map(p => p.score));
     state.ui.openMenu = maxPoints >= state.ui.maxPoints ? 'endOfGame' : 'inbetweenLevels';
     return true;
