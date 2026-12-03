@@ -33,4 +33,4 @@ Online play reuses the session layer unchanged: **the host's page runs the same 
 | `src/session/net/` | `RelayConnection`, `HostNetwork`, `InputSender`, snapshots, message checks |
 | `src/session/runtime/` | `startOnlineHost`, `startOnlineClient`, `RemoteClientLoop`, `createGameStarter` |
 | `src/app/online/`, `src/app/screens/OnlineScreen.ts` | The Online screen: live room list, Host buttons, join by code |
-| `server/` | The relay itself (Node + `ws`) and its Dockerfile |
+| `server/` | The relay itself (Node + `ws`), bundled into one file by `npm run relay:build` |

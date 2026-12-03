@@ -38,6 +38,13 @@ jobs:
       - name: Build
         run: npm run build
 
+      # The relay (online play) travels in the same upload; deploy.sh moves it out of the web root.
+      - name: Build the relay
+        run: |
+          npm run relay:build
+          mkdir -p dist/_relay
+          cp server/dist/relay.mjs dist/_relay/relay.mjs
+
       - name: Deploy to the VPS
         env:
           DEPLOY_KEY: ${{ secrets.POLYGONIAC_DEPLOY_KEY }}

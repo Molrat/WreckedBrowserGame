@@ -10,9 +10,10 @@
 | `leaveRoom.ts` | A client leaving tells the host; a host leaving closes the room for everyone |
 | `RoomRegistry.ts`, `createRoomCode.ts` | Open rooms by 4-letter code (no I or O) |
 | `sanitizeAnnouncement.ts` | Trims a host's room description to known fields and sizes |
+| `watchForNewRelease.ts` | In production, restarts the relay when a deploy brings a changed `relay.mjs` |
 
 ## Running it
 
 - **Development:** `npm run relay` (builds `server/dist/relay.mjs` with Vite, then runs it). `npm run dev` and `npm run preview` forward `/ws` to `localhost:8787`.
 - **Tests:** `tests/net/online.test.ts` starts a relay in-process on a free port and plays host and client against it.
-- **Production:** `server/Dockerfile`, the `relay` service in `deploy/server/compose.yml` and the `/ws` route in its Caddyfile. Setting it up is a manual step; see [deploy/README.md](../../../deploy/README.md).
+- **Production:** deployed with the site on every push to `main`: the workflow ships the bundled `relay.mjs`, `deploy.sh` installs it when it changed, and the relay restarts itself on the new file. See [deploy/README.md](../../../deploy/README.md) → "Relay".
