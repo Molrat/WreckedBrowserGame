@@ -10,12 +10,15 @@ services:
       - ./web-root:/srv:ro
     ports:
       - "127.0.0.1:8082:80"
-  # The online-play relay (server/ in the repo). Built on the server from a checkout of the repo:
-  # see deploy/README.md, "Relay". Only the web container reaches it, over the compose network.
+  # The online-play relay. deploy.sh puts each new relay.mjs (one self-contained file) in relay-root; the relay
+  # notices the new file, exits, and restart: brings it back on the new code. Only the web container reaches it.
   relay:
-    build:
-      context: ./repo
-      dockerfile: server/Dockerfile
+    image: node:22-alpine
     restart: unless-stopped
+    user: node
+    command: ["node", "/relay/current/relay.mjs"]
     environment:
       PORT: "8787"
+      RELAY_WATCH: /relay/current/relay.mjs
+    volumes:
+      - ./relay-root:/relay:ro
