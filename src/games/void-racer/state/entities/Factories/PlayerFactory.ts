@@ -9,8 +9,8 @@ import { createNeutralGamepad } from '@/engine/state/input/createNeutralGamepad'
 import { createEmptyActionIntent } from '@/engine/state/components/ActionIntent';
 
 export class PlayerFactory {
-  static create(seatId: string): Player {
-    const idx = Number(seatId) || 0;
+  static create(seatId: string, colorIndex: number): Player {
+    const idx = colorIndex;
     const color = PLAYER_COLOR_PALETTE[idx % PLAYER_COLOR_PALETTE.length][0];
     const name = PLAYER_COLOR_PALETTE[idx % PLAYER_COLOR_PALETTE.length][1];
     return {
@@ -92,8 +92,8 @@ export class PlayerFactory {
     };
   }
 
-  static createWithWheels(seatId: string): [Player, ...CarPart[]] {
-    const player = PlayerFactory.create(seatId);
+  static createWithWheels(seatId: string, colorIndex: number): [Player, ...CarPart[]] {
+    const player = PlayerFactory.create(seatId, colorIndex);
     const wheels = createWheelsForPlayer(player.id);
     return [player, ...wheels];
   }

@@ -34,11 +34,11 @@ Xbox mapping: A = `cross`, B = `circle`, X = `square`, Y = `triangle`.
 Systems never read devices or `state.input`. Input reaches them through **seats**:
 
 ```
-devices ──injectors──► state.input.gamePads (local) ──seat router──► state.seatInputs (simulation) ──► systems
+devices ──LocalDevices──► seat bindings ──SessionSeatRouter──► state.seatInputs (simulation) ──► systems
 ```
 
 - A **seat** is one player on one device. `state.seatInputs` holds one `SeatInput` per seat ([SeatInput.ts](../../../src/engine/state/input/SeatInput.ts)): `seatId`, `connected`, `current`, `previous`.
-- The **seat router** (an `ISeatInputRouter` in `src/session/input/`) fills `seatInputs` before every step. It decides which device feeds which seat, so the same systems work for local pads and, later, for players on other machines. For now `IdentitySeatRouter` gives every local gamepad its own seat, named after the gamepad.
+- The **seat router** (an `ISeatInputRouter` in `src/session/input/`) fills `seatInputs` before every step. It decides which device feeds which seat, so the same systems work for local pads and, later, for players on other machines. `SessionSeatRouter` feeds each playing seat from the local controller bound to it in the lobby (neutral input if there is none).
 - A seat whose device disappears stays in `seatInputs` with `connected: false` and its last input.
 
 ## Current vs previous
@@ -60,4 +60,4 @@ Never compare `pad.cross && !prev.cross` by hand.
 - An entity controlled by a player has the `Controllable` component: `seatId`, `currentGamepad`, `previousGamepad`.
 - `AssignButtonsToPlayerSystem` copies the matching seat's input onto each `Controllable` entity every step.
 - A game turns buttons into **intent** in its own system (e.g. `GamepadActionIntentSystem` fills the engine's `ActionIntent` component: `firePressed`, `fireHeld`, `boostLeft`, ...). Gameplay systems read the intent, not the buttons, so AI players or replays can fill the same component.
-- Menus (before players exist) read `state.seatInputs` directly.
+- Before a match there are no players: joining and the lobby are the session's (see [../session/seats-and-flow.md](../session/seats-and-flow.md)).

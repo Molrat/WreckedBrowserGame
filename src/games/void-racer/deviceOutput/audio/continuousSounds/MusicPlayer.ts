@@ -28,7 +28,7 @@ export class MusicPlayer implements IContinuousSoundPlayer {
   }
 
   play(state: GameState): void {
-    const isMenu = state.ui.openMenu === 'intro' || state.ui.openMenu === 'start' || state.ui.openMenu === 'endOfGame';
+    const isMenu = state.ui.openMenu === 'lobby' || state.ui.openMenu === 'endOfGame';
     const desired = isMenu ? this.menuTrack : this.getNextLevelTrack();
 
     if (this.targetTrack !== desired) {

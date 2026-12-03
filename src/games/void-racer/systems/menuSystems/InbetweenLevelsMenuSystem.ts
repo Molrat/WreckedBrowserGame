@@ -18,7 +18,7 @@ export class InbetweenLevelsMenuSystem implements ISystem {
     for (const player of players) {
       if (justPressed(player.currentGamepad, player.previousGamepad, 'triangle')) {
         player.readyForNextRound = !player.readyForNextRound;
-        _eventBus.emit({ type: 'StartMenuPlayerReady', slot: 0, totalSlots: 0, soundOnly: true });
+        _eventBus.emit({ type: 'PlayerReadyForNextRound' });
 
       }
     }

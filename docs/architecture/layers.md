@@ -5,10 +5,10 @@ The code under `src/` is split into layers. **Imports only point inward**, towar
 | Folder | What it is | May import from |
 |--------|------------|-----------------|
 | `src/engine/` | The pure ECS kernel: state types, systems, physics, render APIs, the `Simulation` and the `Presentation` | `src/engine` only |
-| `src/session/` | Orchestration around the engine: the clock (`runtime/`), seat input (`input/`). Later: seats, lobby, join policies, netcode, transports | `src/engine`, `src/session` |
-| `src/session/contract/` | The types every game implements for the session (phase 1) | same as `src/session` |
+| `src/session/` | Everything around a game that every game shares: lobby, seats, commands, input routing, session screens, the clock. See [session/](session/README.md) | `src/engine`, `src/session` |
+| `src/session/contract/` | The types every game implements for the session | same as `src/session` |
 | `src/games/<game>/` | One game: its simulation, presentation and menus | `src/engine`, `src/session/contract`, its own folder |
-| `src/games/<game>/main.ts` | The game's composition root: builds and wires everything | the above, plus `src/session` |
+| `src/games/<game>/main.ts` | The game page's composition root: a canvas and `startLocalSession` | the above, plus `src/session` |
 | `src/home/` | The home page | everything |
 
 A file in a folder the script doesn't know fails the check: add a rule (and a row here) before you add a new top-level folder.
