@@ -12,7 +12,7 @@ The engine uses an Entity Component System. In this codebase that means:
 
 ## State
 
-`EngineState` ([src/engine/core/EngineState.ts](../../src/engine/core/EngineState.ts)) is the part of the state the engine knows about:
+`EngineState` ([src/engine/core/EngineState.ts](../../../src/engine/core/EngineState.ts)) is the part of the state the engine knows about:
 
 ```ts
 export type EngineState = {
@@ -97,7 +97,7 @@ Rules:
 
 ## Systems
 
-A system implements `ISystem<S, E>` ([src/engine/core/ISystem.ts](../../src/engine/core/ISystem.ts)):
+A system implements `ISystem<S, E>` ([src/engine/core/ISystem.ts](../../../src/engine/core/ISystem.ts)):
 
 ```ts
 export interface ISystem<S extends EngineState = EngineState, E extends AnyEvent = EngineEvent> {
@@ -128,7 +128,7 @@ Rules:
 - Systems run **in the order of the `systems` array** in the game's `main.ts`, one after another, every frame. Order matters (see [03-game-loop.md](03-game-loop.md)).
 - Engine systems are generic: they take `EngineState` and emit only `EngineEvent`s. Game systems use the game's aliases (see below).
 - Split heavy logic into injected helper classes ("computers") with an interface, e.g. `CollisionSystem(new SimpleCollisionComputer(config))`. The system orchestrates, the computer calculates.
-- Pause or gate a system from the game with `runWhen(condition, system)` ([src/engine/core/runWhen.ts](../../src/engine/core/runWhen.ts)). Engine systems never check game things like menus.
+- Pause or gate a system from the game with `runWhen(condition, system)` ([src/engine/core/runWhen.ts](../../../src/engine/core/runWhen.ts)). Engine systems never check game things like menus.
 
 ### Game-side aliases
 

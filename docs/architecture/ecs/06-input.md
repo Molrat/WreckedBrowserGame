@@ -21,7 +21,7 @@ A new device (keyboard, touch, mouse) gets a new injector that writes into state
 
 ## Gamepad state
 
-`GamepadState` ([GamepadState.ts](../../src/engine/state/input/GamepadState.ts)) uses PlayStation names for every controller:
+`GamepadState` ([GamepadState.ts](../../../src/engine/state/input/GamepadState.ts)) uses PlayStation names for every controller:
 - sticks: `leftStick`, `rightStick` (`x`, `y` in -1..1)
 - triggers: `leftTrigger`, `rightTrigger` (0..1)
 - buttons (boolean): `cross`, `circle`, `square`, `triangle`, `l1`, `r1`, `l2`, `r2`, `l3`, `r3`, `dpadUp/Down/Left/Right`, `start`, `select`, `home`
@@ -32,7 +32,7 @@ Xbox mapping: A = `cross`, B = `circle`, X = `square`, Y = `triangle`.
 
 State keeps two snapshots: `state.input.gamePads` (this frame) and `state.input.previousGamepads` (last frame). `SetPreviousButtonsSystem` copies current → previous and **must be the last system**.
 
-Detect a press with the helpers in [gamepadButtons.ts](../../src/engine/state/input/gamepadButtons.ts):
+Detect a press with the helpers in [gamepadButtons.ts](../../../src/engine/state/input/gamepadButtons.ts):
 
 ```ts
 import { justPressed, anyButtonJustPressed } from '@/engine/state/input/gamepadButtons';
