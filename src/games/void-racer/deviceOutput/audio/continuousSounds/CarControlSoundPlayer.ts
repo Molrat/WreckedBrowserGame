@@ -34,6 +34,11 @@ export class CarControlSoundPlayer implements IContinuousSoundPlayer {
     }
   }
 
+  stop(): void {
+    for (const engineAudio of this.engineSounds.values()) this.stopEngineSound(engineAudio);
+    this.engineSounds.clear();
+  }
+
   private createEngineSound(): HTMLAudioElement {
     const engineTemplate = this.audioCache.get('engine');
     const audio = new Audio(engineTemplate.src);

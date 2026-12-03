@@ -15,7 +15,7 @@ These rules add to the project-wide [principles](../principles.md); they don't r
 | 4 | [04-coordinates-and-rendering.md](04-coordinates-and-rendering.md) | World vs screen coordinates (world Y points **up**), camera, the two render APIs |
 | 5 | [05-events-effects-sound.md](05-events-effects-sound.md) | The event bus, visual effects and sound |
 | 6 | [06-input.md](06-input.md) | Gamepads, input injectors, previous/current buttons |
-| 7 | [07-building-a-game.md](07-building-a-game.md) | Step-by-step: folders, `main.ts` wiring, hosting, menus, checklist |
+| 7 | [07-building-a-game.md](07-building-a-game.md) | Step-by-step: folders, wiring, the registry, menus, checklist |
 
 ## The rules in one screen
 
@@ -47,7 +47,7 @@ src/
 │  │  └─ audio/            # ISoundPlayer, IContinuousSoundPlayer
 │  ├─ math/                # Vector2, collision, geometry, smoothDamp
 │  └─ utils/               # nextId, random, randomSign (simulation-safe)
-├─ games/<game>/           # one folder per game, same inner layout as the engine plus main.ts
-└─ home/                   # the polygoniac.com game picker page
-<game>/index.html          # the page that hosts the game, served at /<game>/
+├─ session/                # lobby, seats, joining, pause, the clock (see ../session/)
+├─ games/<game>/           # one folder per game, same inner layout as the engine plus its GameDefinition
+└─ app/                    # the shell: home page, game registry, the page games run in (index.html)
 ```

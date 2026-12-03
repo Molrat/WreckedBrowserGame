@@ -24,7 +24,7 @@ src/session/
 
 ## Rules
 
-- **Games never import from `src/session` except `contract/`.** Only a game's `main.ts` calls `startLocalSession`.
+- **Games never import from `src/session` except `contract/`.** Only the shell (`src/app`) calls `startLocalSession`.
 - **Session state is plain data**, like ECS state. Classes hold behaviour, never state that other parts read.
 - **Clients change session state only by sending a `SessionCommand`.** Only `applySessionCommand` and `SessionHost` change it. Locally `send` applies the command at once; online it becomes a message to the host.
 - **Session menus are drawn by the session**, so they look the same in every game. A game's own screens (between rounds, results) stay in the game.

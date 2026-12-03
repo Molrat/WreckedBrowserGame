@@ -2,18 +2,12 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Void Racer</title>
-    <style>
-      html, body, #app { height: 100%; margin: 0; background: #111; }
-      body { overflow: hidden; }
-      canvas { display: block; width: 100vw; height: 100vh; background: #222; }
-    </style>
+    <!-- Games now run inside the main page; this keeps old links to /void-racer/ working. -->
+    <meta http-equiv="refresh" content="0; url=/#/play/void-racer" />
+    <script>window.location.replace('/#/play/void-racer');</script>
   </head>
   <body>
-    <div id="app">
-      <canvas id="game"></canvas>
-    </div>
-    <script type="module" src="/src/games/void-racer/main.ts"></script>
+    <a href="/#/play/void-racer">Play Void Racer</a>
   </body>
 </html>

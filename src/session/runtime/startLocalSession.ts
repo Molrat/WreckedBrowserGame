@@ -11,17 +11,18 @@ import { SessionSeatRouter } from '@/session/input/SessionSeatRouter';
 import { SessionSounds } from '@/session/ui/SessionSounds';
 import { sessionScreens } from '@/session/ui/sessionScreens';
 import { SessionLoop } from '@/session/runtime/SessionLoop';
+import type { LocalSessionHandle } from '@/session/runtime/LocalSessionHandle';
 
 // Starts a game for players on this machine: lobby, matches, joining, pausing and leaving included.
 // The host and the only client live in this page, so commands apply at once.
 export function startLocalSession<S extends EngineState, E extends AnyEvent>(
   definition: GameDefinition<S, E>, options: LocalSessionOptions,
-): void {
+): LocalSessionHandle {
   const game = definition.create({ cameraDraw: options.cameraDraw, screenDraw: options.screenDraw });
   const host = new SessionHost(definition, game);
   const clientState = createClientState('local');
   const devices = new LocalDevices(options.gamepads);
-  new SessionLoop({
+  const loop = new SessionLoop({
     definition, game, host, clientState, devices,
     client: new LocalClient(),
     router: new SessionSeatRouter(host.session, clientState, devices),
@@ -30,5 +31,7 @@ export function startLocalSession<S extends EngineState, E extends AnyEvent>(
     screenDraw: options.screenDraw,
     sounds: new SessionSounds(),
     exitToHome: () => options.exitToHome(),
-  }).start();
+  });
+  loop.start();
+  return { stop: () => loop.stop() };
 }

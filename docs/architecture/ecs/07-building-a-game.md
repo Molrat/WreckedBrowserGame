@@ -6,7 +6,8 @@ The worked example is Void Racer (`src/games/void-racer`). Copy its structure, n
 
 ```
 src/games/<game>/
-├─ main.ts                  # composition root: builds everything and starts the loop
+├─ <game>Definition.ts      # the GameDefinition the session uses (see ../session/game-contract.md)
+├─ game/                    # the GameInstance: createSystems.ts, createPresentationParts.ts, seat hooks
 ├─ config/                  # tuning constants (plain values / typed objects)
 ├─ state/
 │  ├─ GameState.ts          # EngineState & { your fields }
@@ -32,10 +33,7 @@ src/games/<game>/
 └─ assets/                  # sounds, music, images
 ```
 
-Plus, at the repo root:
-- `<game>/index.html`: a full-window `<canvas id="game">` and `<script type="module" src="/src/games/<game>/main.ts">`. Copy `void-racer/index.html`.
-- An entry for it in `build.rollupOptions.input` in `vite.config.ts`.
-- A card linking to `/<game>/` on the home page (`index.html`).
+Plus one entry in [src/app/games/gameRegistry.ts](../../../src/app/games/gameRegistry.ts): id, title, description, colour and a `start` that imports the definition and calls `startLocalSession`. That puts the game on the home page's Local list and at `/#/play/<id>`; the dynamic `import()` keeps its code out of the page until someone plays it.
 
 ## 2. State
 
@@ -78,7 +76,7 @@ export class RoundResultsSystem implements ISystem {
 - Players read their buttons from their `Controllable` (`currentGamepad` / `previousGamepad`). Before a match there are no players: that's the session's lobby.
 - Keep "what happened last step" in state, never in a private field of a system (Void Racer's `MenuTransitionSystem` sets `ui.menuJustClosed`), so a copied state behaves the same.
 
-## 4. Wiring: the definition, the instance and `main.ts`
+## 4. Wiring: the definition, the instance and the registry
 
 A game gives the session one `GameDefinition` and builds its parts in a `GameInstance` ([../session/game-contract.md](../session/game-contract.md)). Void Racer:
 
@@ -104,15 +102,17 @@ export class VoidRacerGame implements GameInstance<GameState, GameEvent> {
 
 - `game/createSystems.ts` lists the systems in order; `SetPreviousButtonsSystem` is last.
 - `game/createPresentationParts.ts` builds the view systems (camera), renderers, effects, sounds and music.
-- `main.ts` is the page's composition root and the only file in a game that may import from `src/session` beyond `contract/` ([../layers.md](../layers.md)):
+- A game imports only `src/engine`, `src/session/contract` and itself ([../layers.md](../layers.md)). The shell (`src/app`) starts it from the registry:
 
 ```ts
-startLocalSession(voidRacerDefinition, {
-  cameraDraw: new CameraRenderAPI(ctx),
-  screenDraw: new ScreenRenderAPI(ctx),
-  gamepads: new CombinedGamepadProvider([new WebHIDGamepadProvider(), new BrowserGamepadProvider()]),
-  exitToHome: () => { window.location.href = '/'; },
-});
+// src/app/games/gameRegistry.ts
+{
+  id: 'void-racer', title: 'Void Racer', description: '…', color: '#00ffff',
+  start: async options => {
+    const { voidRacerDefinition } = await import('@/games/void-racer/voidRacerDefinition');
+    return startLocalSession(voidRacerDefinition, options);
+  },
+},
 ```
 
 ## 5. Engine or game?
@@ -135,4 +135,4 @@ When you add to the engine:
 - [ ] The game exports a `GameDefinition` and draws no lobby, pause or join screens of its own.
 - [ ] Simulation code uses `random()` and `nextId()`, never `Math.random()`.
 - [ ] `npm test` and `npm run build` pass (the build runs the layer check and the type check).
-- [ ] The game page, `vite.config.ts` input and home page card are added.
+- [ ] The game has an entry in `src/app/games/gameRegistry.ts`.

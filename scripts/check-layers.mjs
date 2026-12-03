@@ -14,12 +14,8 @@ function allowedFor(file) {
   const [layer, game] = file.split('/');
   if (layer === 'engine') return ['engine'];
   if (layer === 'session') return ['engine', 'session'];
-  if (layer === 'games') {
-    const own = ['engine', 'session/contract', `games/${game}`];
-    // main.ts is the game's composition root until the shell takes that over (phase 2).
-    return file === `games/${game}/main.ts` ? [...own, 'session'] : own;
-  }
-  if (layer === 'home') return ['engine', 'session', 'games', 'home'];
+  if (layer === 'games') return ['engine', 'session/contract', `games/${game}`];
+  if (layer === 'app') return ['engine', 'session', 'games', 'app'];
   return null;
 }
 

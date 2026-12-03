@@ -138,7 +138,7 @@ Rules:
 - **Private methods take the query interface** (`IMovable`), never an entity type (`Player`) or an intersection.
 - Systems mutate state in place and may `emit` events. They never draw, play sound or read devices.
 - `dt` is in seconds and is capped at 0.033 by the loop.
-- Systems run **in the order of the `systems` array** in the game's `main.ts`, one after another, every frame. Order matters (see [03-game-loop.md](03-game-loop.md)).
+- Systems run **in the order of the `systems` array** in the game's `createSystems()`, one after another, every frame. Order matters (see [03-game-loop.md](03-game-loop.md)).
 - Engine systems are generic: they take `EngineState` and emit only `EngineEvent`s. Game systems use the game's aliases (see below).
 - Split heavy logic into injected helper classes ("computers") with an interface, e.g. `CollisionSystem(new SimpleCollisionComputer(config))`. The system orchestrates, the computer calculates.
 - Pause or gate a system from the game with `runWhen(condition, system)` ([src/engine/core/runWhen.ts](../../../src/engine/core/runWhen.ts)). Engine systems never check game things like menus.

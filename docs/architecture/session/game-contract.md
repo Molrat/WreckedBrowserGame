@@ -4,7 +4,7 @@ A game exports one `GameDefinition` ([GameDefinition.ts](../../../src/session/co
 
 | Field | Meaning |
 |-------|---------|
-| `id`, `title` | Shown in the lobby (and later on the home page) |
+| `id`, `title` | Shown in the lobby; the shell's registry repeats them for the home page |
 | `minPlayers`, `maxPlayers` | The lobby starts a match only with at least `minPlayers` seats, all ready; it never has more than `maxPlayers` |
 | `joinPolicy` | When someone who joins a running match plays: `'immediate'`, `'nextRound'` or `'nextMatch'`. Until then they spectate |
 | `settings` | Game settings the lobby shows. Each has a `key`, a `label` and a list of `options`; values reach `createState` by key |

@@ -52,7 +52,7 @@ export interface ICameraTarget extends Identifiable, Positionable, CameraTarget 
 Rules for interfaces:
 - Names **start with `I`**.
 - Contracts contain **methods only**, no data fields.
-- Code that uses a contract depends on the interface; only `main.ts` (the composition root) names the concrete class.
+- Code that uses a contract depends on the interface; only the composition root (a game's `create…` factories, the shell) names the concrete class.
 
 ## Quick decision
 
