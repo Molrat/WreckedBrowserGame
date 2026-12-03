@@ -1,5 +1,7 @@
 # Copilot Instructions for TypeScript ECS-Style Game
 
+Read docs/architecture/README.md first: it is the full, authoritative description of the engine and its rules.
+
 ## 1. Core Principles
 
 ### Data-Oriented / Functional Style !!!IMPORTANT!!!

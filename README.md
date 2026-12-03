@@ -9,6 +9,8 @@ This is a controller based local multiplayer browser game, made in typescript.
 for open to do's, see TODO.md
 
 ## ECS architecture
+Full architecture docs (engine, rules, how to build a new game): [docs/architecture](docs/architecture/README.md).
+
 - GameState is plain data, no logic!
 - Systems are classes that mutate state deterministically. Each frame they do this in series.
 - Device inputs are captured into the state at the start of each frame
