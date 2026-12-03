@@ -4,11 +4,14 @@ import { NeonBackground } from '@/app/background/NeonBackground';
 import { HomeMusic } from '@/app/music/HomeMusic';
 import { MenuScreens } from '@/app/screens/MenuScreens';
 import { PlayScreen } from '@/app/screens/PlayScreen';
+import { OnlineScreen } from '@/app/screens/OnlineScreen';
+import { Notice } from '@/app/screens/Notice';
 import { renderGameCards } from '@/app/screens/renderGameCards';
 import { bindNickname } from '@/app/screens/bindNickname';
 import { GamepadFocusNavigator } from '@/app/input/GamepadFocusNavigator';
 import { GAME_REGISTRY } from '@/app/games/gameRegistry';
 import { startRouter } from '@/app/router/startRouter';
+import { routeToPlay } from '@/app/router/routeToPlay';
 import { CombinedGamepadProvider } from '@/engine/deviceInput/controllerInput/controllerProviders/CombinedGamepadProvider';
 import { WebHIDGamepadProvider } from '@/engine/deviceInput/controllerInput/controllerProviders/WebHIDGamepadProvider/WebHIDGamepadProvider';
 import { BrowserGamepadProvider } from '@/engine/deviceInput/controllerInput/controllerProviders/BrowserGamepadProvider';
@@ -22,24 +25,38 @@ const gamepads = new CombinedGamepadProvider([new WebHIDGamepadProvider(), new B
 const background = new NeonBackground(element<HTMLCanvasElement>('bg'));
 const music = new HomeMusic();
 const menus = new MenuScreens(element('menus'));
-const play = new PlayScreen(element<HTMLCanvasElement>('game'), gamepads, () => { window.location.hash = '#/'; });
+const notice = new Notice(element('notice'));
+let back = '#/';
+const play = new PlayScreen(element<HTMLCanvasElement>('game'), gamepads, message => {
+  if (message) notice.show(message);
+  window.location.hash = back;
+});
+const online = new OnlineScreen({
+  rooms: element('room-list'), status: element('online-status'), host: element('host-games'),
+  code: element<HTMLInputElement>('room-code'), join: element('join-code'),
+}, GAME_REGISTRY);
 const focus = new GamepadFocusNavigator(gamepads, () => { window.location.hash = '#/'; });
-renderGameCards(element('local-games'), GAME_REGISTRY);
+renderGameCards(element('local-games'), GAME_REGISTRY, '#/play/', 'PLAY ▶');
 bindNickname(element<HTMLInputElement>('nickname'));
 
 function showRoute(route: Route): void {
-  if (route.kind === 'play') {
-    const game = GAME_REGISTRY.find(g => g.id === route.gameId);
-    if (!game) { window.location.hash = '#/local'; return; }
+  const toPlay = routeToPlay(route);
+  online.hide();
+  if (toPlay) {
+    const game = GAME_REGISTRY.find(g => g.id === toPlay.gameId);
+    if (!game) { window.location.hash = '#/'; return; }
+    back = toPlay.back;
+    notice.clear();
     menus.hide();
     background.stop();
     music.pause();
     focus.stop();
-    void play.start(game);
+    play.start(game, toPlay.mode).catch((error: Error) => play.fail(error.message));
     return;
   }
   play.stop();
-  menus.show(route.kind);
+  menus.show(route.kind === 'online' ? 'online' : route.kind === 'local' ? 'local' : 'home');
+  if (route.kind === 'online') online.show();
   background.start();
   music.play();
   focus.start();

@@ -28,3 +28,24 @@ private half in the secret.
 | `/srv/edge/sites/polygoniac.caddy` | The edge's site block: `polygoniac.com` → `127.0.0.1:8082`, `www` redirects to it |
 
 **DNS** (at Strato, which also holds the mail): `A` of `polygoniac.com` and `www` → `85.215.172.82`. MX stays on Strato.
+
+## Relay (online play)
+
+Online play needs the relay (`server/` in the repo) next to the file server. The deploy key only ships static files, so
+the relay is set up and updated **by hand** on the server:
+
+```sh
+cd /srv/polygoniac
+git clone https://github.com/Molrat/WreckedBrowserGame.git repo   # first time; later: git -C repo pull
+cp repo/deploy/server/compose.yml compose.yml                     # adds the relay service
+cp repo/deploy/server/caddy/Caddyfile caddy/Caddyfile              # adds the /ws route
+docker compose up -d --build relay
+docker compose restart web
+```
+
+- `https://polygoniac.com/ws` then reaches the relay through the edge Caddy and the file server's Caddy (WebSocket
+  upgrades pass through both). The edge site block needs no change.
+- Check it: `curl -s http://127.0.0.1:8082/ws` answers with an HTTP error from the relay (not 404), and the site's
+  Online screen lists open games instead of "Can't reach the game server".
+- The relay keeps rooms in memory only. Restarting it closes every open room.
+- Until this is done the site works as before; the Online screen says online play isn't available.

@@ -36,7 +36,8 @@ export class HomeMusic {
     const start = performance.now();
     const from = this.music.volume;
     const step = (now: number) => {
-      this.music.volume = Math.min(MUSIC_VOLUME, from + ((now - start) / FADE_IN_MS) * MUSIC_VOLUME);
+      // A frame's timestamp can be a little before start, so keep the volume within 0..1.
+      this.music.volume = Math.max(0, Math.min(MUSIC_VOLUME, from + ((now - start) / FADE_IN_MS) * MUSIC_VOLUME));
       if (this.music.volume < MUSIC_VOLUME && !this.music.paused) requestAnimationFrame(step);
     };
     requestAnimationFrame(step);

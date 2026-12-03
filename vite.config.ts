@@ -20,8 +20,13 @@ export default defineConfig({
     },
   },
 
+  // Online play talks to the relay at /ws; in development it runs separately (npm run relay).
   server: {
     port: 5173,
     open: true,
+    proxy: { '/ws': { target: 'ws://localhost:8787', ws: true } },
+  },
+  preview: {
+    proxy: { '/ws': { target: 'ws://localhost:8787', ws: true } },
   },
 })

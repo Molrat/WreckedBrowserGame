@@ -3,4 +3,6 @@ export type Route =
   | { kind: 'home' }
   | { kind: 'local' }
   | { kind: 'online' }
-  | { kind: 'play'; gameId: string };
+  | { kind: 'play'; gameId: string }
+  | { kind: 'host'; gameId: string }
+  | { kind: 'join'; gameId: string; code: string };

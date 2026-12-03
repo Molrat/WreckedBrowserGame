@@ -5,10 +5,12 @@ The code under `src/` is split into layers. **Imports only point inward**, towar
 | Folder | What it is | May import from |
 |--------|------------|-----------------|
 | `src/engine/` | The pure ECS kernel: state types, systems, physics, render APIs, the `Simulation` and the `Presentation` | `src/engine` only |
-| `src/session/` | Everything around a game that every game shares: lobby, seats, commands, input routing, session screens, the clock. See [session/](session/README.md) | `src/engine`, `src/session` |
+| `src/protocol/` | Messages shared by the browser and the relay server | `src/protocol` only |
+| `src/session/` | Everything around a game that every game shares: lobby, seats, commands, input routing, session screens, the clock, online play. See [session/](session/README.md) and [networking/](networking/README.md) | `src/engine`, `src/protocol`, `src/session` |
 | `src/session/contract/` | The types every game implements for the session | same as `src/session` |
 | `src/games/<game>/` | One game: its simulation, presentation and menus | `src/engine`, `src/session/contract`, its own folder |
-| `src/app/` | The shell: the one page of the site. Home, the game registry, the game canvas, the DOM menus | everything |
+| `src/app/` | The shell: the one page of the site. Home, the game registry, the game canvas, the DOM menus | everything under `src/` |
+| `server/src/` | The relay server (Node) | `server/src`, `src/protocol` |
 
 A file in a folder the script doesn't know fails the check: add a rule (and a row here) before you add a new top-level folder.
 

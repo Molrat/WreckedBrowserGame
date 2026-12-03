@@ -1,6 +1,6 @@
 # Session
 
-The session layer (`src/session/`) is everything around a game that is the same for every game: the lobby, players joining and leaving, spectating, pausing, lost controllers, and the clock that steps the simulation. A game only describes its rules and looks, through one `GameDefinition`. **A local game is a session whose host and only client are in the same page**; online play (phase 4) puts them on different machines without changing the games.
+The session layer (`src/session/`) is everything around a game that is the same for every game: the lobby, players joining and leaving, spectating, pausing, lost controllers, and the clock that steps the simulation. A game only describes its rules and looks, through one `GameDefinition`. **A local game is a session whose host and only client are in the same page**; online play puts them on different machines without changing the games (see [../networking/](../networking/README.md)).
 
 | Doc | What it covers |
 |-----|----------------|

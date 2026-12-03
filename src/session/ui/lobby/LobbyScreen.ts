@@ -18,7 +18,8 @@ export class LobbyScreen implements ISessionScreen {
     draw.clear();
     draw.fillBackground(SESSION_STYLE.background);
     neonText(draw, view.title.toUpperCase(), w / 2, h * 0.08, SESSION_STYLE.accent, 44);
-    neonText(draw, 'LOBBY', w / 2, h * 0.08 + 44, SESSION_STYLE.accentAlt, 20);
+    const subtitle = view.roomCode ? `ONLINE LOBBY · ROOM ${view.roomCode}` : 'LOBBY';
+    neonText(draw, subtitle, w / 2, h * 0.08 + 44, SESSION_STYLE.accentAlt, 20);
     this.drawSeats(view, draw, w, h);
     drawSettingsPanel(draw, view, w * 0.27, h * 0.6);
     view.drawControls(draw, w * 0.72, h * 0.74);

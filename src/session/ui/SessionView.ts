@@ -10,6 +10,7 @@ export type SessionView = {
   session: SessionState;
   client: ClientState;
   title: string;
+  roomCode: string | null;         // online: the code others join with
   minPlayers: number;
   maxPlayers: number;
   joinPolicy: JoinPolicy;

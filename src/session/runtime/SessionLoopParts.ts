@@ -26,4 +26,7 @@ export type SessionLoopParts<S extends EngineState, E extends AnyEvent> = {
   screenDraw: IScreenRenderAPI;
   sounds: SessionSounds;
   exitToHome(): void;
+  roomCode?: string;
+  network?: { afterFrame(events: E[], seconds: number): void };   // an online host's network
+  onStop?(): void;
 };

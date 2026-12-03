@@ -10,12 +10,19 @@
     "build": "node scripts/check-layers.mjs && tsc --noEmit -p . && vite build",
     "preview": "vite preview",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "relay:build": "vite build --config server/vite.config.ts",
+    "relay:start": "node server/dist/relay.mjs",
+    "relay": "npm run relay:build && npm run relay:start"
   },
   "devDependencies": {
     "@types/node": "^25.0.8",
+    "@types/ws": "^8.18.2",
     "typescript": "^5.4.0",
     "vite": "^5.0.0",
     "vitest": "^1.2.0"
+  },
+  "dependencies": {
+    "ws": "^8.23.1"
   }
 }

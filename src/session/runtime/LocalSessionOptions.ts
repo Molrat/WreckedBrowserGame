@@ -7,5 +7,5 @@ export type LocalSessionOptions = {
   cameraDraw: ICameraRenderAPI;
   screenDraw: IScreenRenderAPI;
   gamepads: IGamepadProvider;
-  exitToHome(): void;
+  exitToHome(message?: string): void;   // message: why the game ended, if it wasn't the player's choice
 };
