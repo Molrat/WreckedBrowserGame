@@ -12,6 +12,7 @@ import { expireDisconnectedSeats } from '@/session/host/expireDisconnectedSeats'
 import { admitWaitingSeats } from '@/session/host/admitWaitingSeats';
 import { resetSeatsForLobby } from '@/session/host/resetSeatsForLobby';
 import { GameSeatSync } from '@/session/host/GameSeatSync';
+import { LOCAL_HOST_OPTIONS, type SessionHostOptions } from '@/session/host/SessionHostOptions';
 
 // The session's authority: owns the session state and the game state, applies commands, and moves
 // the session between lobby, countdown and match.
@@ -21,7 +22,11 @@ export class SessionHost<S extends EngineState, E extends AnyEvent> {
   private readonly seats: GameSeatSync<S, E>;
   private gameState: S;
 
-  constructor(private readonly definition: GameDefinition<S, E>, private readonly game: GameInstance<S, E>) {
+  constructor(
+    private readonly definition: GameDefinition<S, E>,
+    private readonly game: GameInstance<S, E>,
+    private readonly options: SessionHostOptions = LOCAL_HOST_OPTIONS,
+  ) {
     this.session = createSessionState(definition.settings);
     this.rules = {
       maxPlayers: definition.maxPlayers, joinPolicy: definition.joinPolicy,
@@ -33,8 +38,9 @@ export class SessionHost<S extends EngineState, E extends AnyEvent> {
 
   get state(): S { return this.gameState; }
 
-  // While paused, the simulation does not step.
+  // While paused, the simulation does not step. Online games never pause for everyone.
   get paused(): boolean {
+    if (!this.options.pauseForEveryone) return false;
     return this.session.pausedBySeatId !== null || this.seats.anyPlayerDisconnected(this.session);
   }
 

@@ -20,7 +20,7 @@ export function startLocalSession<S extends EngineState, E extends AnyEvent>(
 ): LocalSessionHandle {
   const game = definition.create({ cameraDraw: options.cameraDraw, screenDraw: options.screenDraw });
   const host = new SessionHost(definition, game);
-  const clientState = createClientState('local');
+  const clientState = createClientState('local', 'local');
   const devices = new LocalDevices(options.gamepads);
   const loop = new SessionLoop({
     definition, game, host, clientState, devices,

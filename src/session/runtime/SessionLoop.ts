@@ -38,6 +38,7 @@ export class SessionLoop<S extends EngineState, E extends AnyEvent> {
   stop(): void {
     cancelAnimationFrame(this.frameRequest);
     this.parts.game.presentation.stop();
+    this.parts.onStop?.();
   }
 
   private tick(now: number): void {
@@ -54,7 +55,9 @@ export class SessionLoop<S extends EngineState, E extends AnyEvent> {
     this.wasRunning = running;
     const events = this.stepper.run(state, seconds, running);
     game.presentation.present(state, events, running ? seconds : 0, this.stepper.previousPoses, this.stepper.alpha);
-    const view = buildSessionView(this.parts);
+    this.parts.network?.afterFrame(events, seconds);
+    const { definition, clientState } = this.parts;
+    const view = buildSessionView(definition, game, host.session, clientState, devices, state, this.parts.roomCode ?? null);
     for (const screen of this.parts.screens) screen.render(view, this.parts.screenDraw);
     this.frameRequest = requestAnimationFrame(next => this.tick(next));
   }

@@ -1,11 +1,10 @@
-import type { LocalSessionOptions } from '@/session/runtime/LocalSessionOptions';
-import type { LocalSessionHandle } from '@/session/runtime/LocalSessionHandle';
+import type { GameStarter } from '@/session/runtime/GameStarter';
 
-// A game on the home page. start() loads the game's code only when someone plays it.
+// A game on the home page. load() fetches the game's code only when someone plays it.
 export type GameEntry = {
   id: string;
   title: string;
   description: string;
   color: string;
-  start(options: LocalSessionOptions): Promise<LocalSessionHandle>;
+  load(): Promise<GameStarter>;
 };

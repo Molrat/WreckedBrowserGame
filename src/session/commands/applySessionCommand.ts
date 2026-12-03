@@ -12,7 +12,7 @@ import { changeSetting } from '@/session/commands/changeSetting';
 // apply in the current state (a full room, a seat that doesn't exist) changes nothing.
 export function applySessionCommand(state: SessionState, command: SessionCommand, rules: SessionRules): void {
   switch (command.type) {
-    case 'join': return joinSeat(state, command.seatId, command.clientId, rules);
+    case 'join': return joinSeat(state, command, rules);
     case 'setReady': return setSeatReady(state, command.seatId, command.ready);
     case 'leave': return leaveSeat(state, command.seatId);
     case 'changeSetting': return changeSetting(state, command.key, command.step, rules.settings);

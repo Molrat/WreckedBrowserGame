@@ -4,9 +4,14 @@ import type { PauseMenuItem } from '@/session/client/PauseMenuItem';
 
 // Carries out a pause menu choice for the seat that opened the menu.
 export function choosePauseMenuItem(context: ClientContext, menu: PauseMenuState, item: PauseMenuItem): void {
+  const local = context.client.role === 'local';
+  const close = () => {
+    if (local) context.send({ type: 'resume' });
+    context.client.pauseMenu = null;
+  };
   switch (item) {
     case 'Resume':
-      context.send({ type: 'resume' });
+      close();
       context.feedback('resume');
       return;
     case 'Controls':
@@ -16,11 +21,12 @@ export function choosePauseMenuItem(context: ClientContext, menu: PauseMenuState
     case 'Leave game':
       context.send({ type: 'leave', seatId: menu.seatId });
       context.client.bindings = context.client.bindings.filter(b => b.seatId !== menu.seatId);
+      context.client.pauseMenu = null;
       context.feedback('leave');
       return;
     case 'Back to lobby':
       context.send({ type: 'endMatch' });
-      context.send({ type: 'resume' });
+      close();
       context.feedback('select');
       return;
     case 'Exit to home':

@@ -44,6 +44,14 @@
       .profile input:focus { outline: none; box-shadow: 0 0 16px var(--accent-alt); }
       .back { color: var(--quiet); text-decoration: none; letter-spacing: 0.2em; padding: 0.4rem 0.8rem; border-radius: 4px; }
       .back:hover, .back:focus { outline: none; color: var(--text); text-shadow: 0 0 8px var(--accent); }
+      .notice { margin: 0; padding: 0.6rem 1rem; border: 2px solid var(--warn); border-radius: 4px; color: var(--text);
+                background: var(--panel); box-shadow: 0 0 10px var(--warn); }
+      .join-code { display: flex; gap: 0.75rem; }
+      .join-code input { width: 7rem; text-transform: uppercase; letter-spacing: 0.3em; text-align: center; }
+      .join-code input, .join-code button { background: var(--panel); color: var(--text); border: 2px solid var(--accent-alt);
+                border-radius: 4px; padding: 0.5rem 0.8rem; font: inherit; box-shadow: 0 0 8px var(--accent-alt); }
+      .join-code button { cursor: pointer; letter-spacing: 0.15em; }
+      .join-code input:focus, .join-code button:focus, .join-code button:hover { outline: none; box-shadow: 0 0 16px var(--accent-alt); }
       .note { color: var(--quiet); max-width: 28rem; text-align: center; line-height: 1.5; margin: 0; }
     </style>
   </head>
@@ -55,6 +63,7 @@
         <h1>POLYGONIAC</h1>
         <p class="tagline">A collection of polygon games</p>
       </header>
+      <p class="notice" id="notice" hidden></p>
       <section class="screen" data-screen="home">
         <ul class="games">
           <li>
@@ -80,8 +89,15 @@
         <a class="back" href="#/" data-nav>&#9664; BACK</a>
       </section>
       <section class="screen" data-screen="online" hidden>
-        <h2>Online</h2>
-        <p class="note">Online play is coming soon: host a game for your friends or join a running one, with the same lobby as local play.</p>
+        <h2>Open games</h2>
+        <p class="note" id="online-status"></p>
+        <ul class="games" id="room-list"></ul>
+        <div class="join-code">
+          <input id="room-code" maxlength="4" placeholder="CODE" autocomplete="off" data-nav />
+          <button id="join-code" type="button" data-nav>JOIN WITH CODE</button>
+        </div>
+        <h2>Host a game</h2>
+        <ul class="games" id="host-games"></ul>
         <a class="back" href="#/" data-nav>&#9664; BACK</a>
       </section>
       <footer>Controller recommended &middot; D-pad and &#10005; / A work in these menus too</footer>

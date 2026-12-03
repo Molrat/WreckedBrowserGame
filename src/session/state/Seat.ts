@@ -4,6 +4,7 @@ import type { SeatStatus } from '@/session/state/SeatStatus';
 export type Seat = {
   seatId: string;
   clientId: string;                     // the client whose device feeds this seat
+  number: number;                       // player number, 1 upwards, unique in the session
   name: string;
   colorIndex: number;
   status: SeatStatus;

@@ -10,3 +10,12 @@ services:
       - ./web-root:/srv:ro
     ports:
       - "127.0.0.1:8082:80"
+  # The online-play relay (server/ in the repo). Built on the server from a checkout of the repo:
+  # see deploy/README.md, "Relay". Only the web container reaches it, over the compose network.
+  relay:
+    build:
+      context: ./repo
+      dockerfile: server/Dockerfile
+    restart: unless-stopped
+    environment:
+      PORT: "8787"
