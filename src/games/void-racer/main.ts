@@ -36,8 +36,7 @@ import { AspectRatioInjector } from '@/engine/deviceInput/windowInput/AspectRati
 import { CameraSystem } from '@/engine/systems/camera/CameraSystem';
 import { CAMERA_CONSTANTS } from '@/games/void-racer/deviceOutput/config/cameraConstants';
 import { StartMenuSystem } from '@/games/void-racer/systems/menuSystems/StartMenuSystem';
-import { ListMenuSystem } from '@/engine/ui/menu/ListMenuSystem';
-import { SETTINGS_MENU } from '@/games/void-racer/ui/settingsMenu';
+import { SettingsMenuSystem } from '@/games/void-racer/systems/menuSystems/SettingsMenuSystem';
 import { AssignButtonsToPlayerSystem } from '@/engine/systems/gamePadSystems/AssignButtonsToPlayerSystem';
 import { CarControlSystem } from '@/games/void-racer/systems/CarSystems/carControlSystem/CarControlSystem';
 import { DriveIntentComputer } from '@/games/void-racer/systems/CarSystems/carControlSystem/driveIntentComputer/DriveIntentComputer';
@@ -143,7 +142,7 @@ const whenPlaying = (system: ISystem<GameState, GameEvent>) => runWhen(isPlaying
 const systems: ISystem<GameState, GameEvent>[] = [
     new IntroMenuSystem(),
     new StartMenuSystem(),
-    new ListMenuSystem(SETTINGS_MENU),
+    new SettingsMenuSystem(),
     new InbetweenLevelsMenuSystem(),
     new EndOfGameMenuSystem(),
     new AssignButtonsToPlayerSystem(),
