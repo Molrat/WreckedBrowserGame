@@ -102,4 +102,4 @@ Everything is in **pixels, Y down, origin top-left**. No camera. Use for menus, 
   Put it in the engine if any game could use it; otherwise in `games/<game>/deviceOutput/graphics/common/`, built on the API methods.
 - Repeated drawing (a car, a slot box, a controller diagram) becomes a static drawer in `common/` that takes the API, e.g. `ControllerDiagramDrawer.draw(draw, x, y)`.
 - World renderers go in `deviceOutput/graphics/gameState/world/`, screen renderers in `deviceOutput/graphics/gameState/ui/`.
-- `main.ts` creates **one** `CameraRenderAPI` and **one** `ScreenRenderAPI` on the same canvas and shares them.
+- The shell creates **one** `CameraRenderAPI` and **one** `ScreenRenderAPI` on the game canvas and hands both to the game (`GameCreateContext`).

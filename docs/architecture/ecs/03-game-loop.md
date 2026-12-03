@@ -1,6 +1,6 @@
 # 3. The game loop
 
-The engine has no clock. It offers two parts that the game builds in its `main.ts`, and the session layer drives them:
+The engine has no clock. It offers two parts that the game builds in its `GameInstance`, and the session layer drives them:
 
 - **`Simulation<S, E>`** ([Simulation.ts](../../../src/engine/core/Simulation.ts)) advances the game by one **fixed step** of 1/60 s: `step(state, dt)` runs the systems and returns the events they emitted. It touches no devices, timers or DOM, so it can run anywhere (a Web Worker, a test, a server).
 - **`Presentation<S, E>`** ([Presentation.ts](../../../src/engine/core/Presentation.ts)) shows the state once per display frame: `present(state, events, frameDt, previousPoses, alpha)`.
@@ -39,7 +39,7 @@ The events of every step in the frame are handed out together. Each stage only s
 - **Draw order** is: world renderers (in array order), then screen renderers, then effects. Effects always draw on top of everything.
 - **Nobody clears the canvas automatically.** The first renderer that draws in a frame must call `draw.clear()` and `draw.fillBackground(...)`. In Void Racer that's `WorldBackgroundRenderer` during play, and each full-screen menu renderer when its menu is open.
 - **Events live for exactly one frame.** They're handed out once, after rendering. Effect renderers that animate over time must copy what they need into their own private state (see [05-events-effects-sound.md](05-events-effects-sound.md)).
-- **System order is gameplay logic.** The typical order in `main.ts`:
+- **System order is gameplay logic.** The typical order in `createSystems()`:
   1. menu / round flow systems
   2. `AssignButtonsToPlayerSystem` (copies seat input onto `Controllable` entities), then intent systems
   3. control → forces (driving, boost)

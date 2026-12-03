@@ -15,6 +15,7 @@ export class SessionLoop<S extends EngineState, E extends AnyEvent> {
   private readonly context: ClientContext;
   private lastTime = 0;
   private wasRunning = false;
+  private frameRequest = 0;
 
   constructor(private readonly parts: SessionLoopParts<S, E>) {
     this.stepper = new GameStepper<S, E>(parts.game.simulation, parts.router);
@@ -31,7 +32,12 @@ export class SessionLoop<S extends EngineState, E extends AnyEvent> {
 
   start(): void {
     this.lastTime = performance.now();
-    requestAnimationFrame(now => this.tick(now));
+    this.frameRequest = requestAnimationFrame(now => this.tick(now));
+  }
+
+  stop(): void {
+    cancelAnimationFrame(this.frameRequest);
+    this.parts.game.presentation.stop();
   }
 
   private tick(now: number): void {
@@ -50,6 +56,6 @@ export class SessionLoop<S extends EngineState, E extends AnyEvent> {
     game.presentation.present(state, events, running ? seconds : 0, this.stepper.previousPoses, this.stepper.alpha);
     const view = buildSessionView(this.parts);
     for (const screen of this.parts.screens) screen.render(view, this.parts.screenDraw);
-    requestAnimationFrame(next => this.tick(next));
+    this.frameRequest = requestAnimationFrame(next => this.tick(next));
   }
 }

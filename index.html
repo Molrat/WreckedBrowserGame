@@ -6,7 +6,7 @@
     <title>Polygoniac</title>
     <style>
       * { box-sizing: border-box; }
-      html, body { margin: 0; min-height: 100%; background: #07040f; }
+      html, body { margin: 0; min-height: 100%; background: var(--background, #0a0a14); }
       body { color: #fff; font-family: "Trebuchet MS", Arial, sans-serif; overflow-x: hidden; }
       #bg { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 0; }
       main { position: relative; z-index: 1; min-height: 100vh; padding: 2rem 1rem;
@@ -18,13 +18,13 @@
       .tagline { margin: 0.5rem 0 0; font-size: 1.1rem; letter-spacing: 0.3em; text-transform: uppercase;
                  color: #ff9dff; text-shadow: 0 0 10px #ff00ff; }
       h2 { margin: 0 0 1.25rem; text-align: center; font-size: 1.1rem; letter-spacing: 0.35em;
-           text-transform: uppercase; color: #39ff14; text-shadow: 0 0 10px #39ff14; }
+           text-transform: uppercase; color: var(--good); text-shadow: 0 0 10px var(--good); }
       .games { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 1.5rem; }
       .card { display: flex; flex-direction: column; gap: 0.5rem; width: 18rem; padding: 1.5rem; border-radius: 6px;
               background: rgba(10, 6, 24, 0.7); backdrop-filter: blur(3px); text-decoration: none; color: #fff;
               border: 2px solid var(--neon); box-shadow: 0 0 12px var(--neon), inset 0 0 12px rgba(255, 255, 255, 0.05);
               transition: transform 0.15s, box-shadow 0.15s; }
-      a.card:hover, a.card:focus-visible { transform: translateY(-4px) scale(1.03); outline: none;
+      a.card:hover, a.card:focus-visible, a.card:focus { transform: translateY(-4px) scale(1.03); outline: none;
               box-shadow: 0 0 28px var(--neon), 0 0 60px var(--neon), inset 0 0 18px rgba(255, 255, 255, 0.1); }
       .card .name { font-size: 1.8rem; font-weight: bold; letter-spacing: 0.08em; text-shadow: 0 0 12px var(--neon); }
       .card .desc { color: #cfd; font-size: 0.95rem; line-height: 1.4; }
@@ -34,36 +34,59 @@
       footer { font-size: 0.85rem; color: #8a90b0; text-align: center; }
       @keyframes flicker { 0%, 18%, 22%, 62%, 64%, 100% { opacity: 1; } 20%, 63% { opacity: 0.75; } }
       @media (prefers-reduced-motion: reduce) { h1 { animation: none; } }
+      [hidden] { display: none !important; }
+      #game { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; background: var(--background); z-index: 2; }
+      .screen { display: flex; flex-direction: column; align-items: center; gap: 1.5rem; }
+      .card.mode .name { font-size: 2.2rem; }
+      .profile { display: flex; align-items: center; gap: 0.75rem; color: var(--quiet); letter-spacing: 0.1em; }
+      .profile input { background: var(--panel); color: var(--text); border: 2px solid var(--accent-alt); border-radius: 4px;
+                       padding: 0.4rem 0.6rem; font: inherit; width: 12rem; box-shadow: 0 0 8px var(--accent-alt); }
+      .profile input:focus { outline: none; box-shadow: 0 0 16px var(--accent-alt); }
+      .back { color: var(--quiet); text-decoration: none; letter-spacing: 0.2em; padding: 0.4rem 0.8rem; border-radius: 4px; }
+      .back:hover, .back:focus { outline: none; color: var(--text); text-shadow: 0 0 8px var(--accent); }
+      .note { color: var(--quiet); max-width: 28rem; text-align: center; line-height: 1.5; margin: 0; }
     </style>
   </head>
   <body>
     <canvas id="bg"></canvas>
-    <main>
+    <!-- The menus. One section per screen; src/app shows one at a time. Games run on #game. -->
+    <main id="menus">
       <header>
         <h1>POLYGONIAC</h1>
         <p class="tagline">A collection of polygon games</p>
       </header>
-      <section>
-        <h2>Choose a game</h2>
-        <!-- One entry per game in src/games; each game's page lives in a top-level folder of the same name. -->
+      <section class="screen" data-screen="home">
         <ul class="games">
           <li>
-            <a class="card" style="--neon:#00ffff" href="/void-racer/">
-              <span class="name">VOID RACER</span>
-              <span class="desc">Local multiplayer car combat on floating platforms. Grab weapons, boost, and push your friends into the void.</span>
-              <span class="play">PLAY &#9654;</span>
+            <a class="card mode" style="--neon: var(--accent)" href="#/local" data-nav>
+              <span class="name">LOCAL</span>
+              <span class="desc">Play together on this screen. Every controller is a player.</span>
+              <span class="play">CHOOSE A GAME &#9654;</span>
             </a>
           </li>
           <li>
-            <div class="card soon">
-              <span class="name">MORE GAMES</span>
-              <span class="desc">More games are coming to Polygoniac.</span>
-            </div>
+            <a class="card mode" style="--neon: var(--accent-alt)" href="#/online" data-nav>
+              <span class="name">ONLINE</span>
+              <span class="desc">Host a game or join one that is already running.</span>
+              <span class="play">FIND A GAME &#9654;</span>
+            </a>
           </li>
         </ul>
+        <label class="profile">PLAYING AS <input id="nickname" maxlength="16" placeholder="Your name" autocomplete="nickname" data-nav /></label>
       </section>
-      <footer>Controller recommended &middot; Void Racer is one of many games on Polygoniac</footer>
+      <section class="screen" data-screen="local" hidden>
+        <h2>Local games</h2>
+        <ul class="games" id="local-games"></ul>
+        <a class="back" href="#/" data-nav>&#9664; BACK</a>
+      </section>
+      <section class="screen" data-screen="online" hidden>
+        <h2>Online</h2>
+        <p class="note">Online play is coming soon: host a game for your friends or join a running one, with the same lobby as local play.</p>
+        <a class="back" href="#/" data-nav>&#9664; BACK</a>
+      </section>
+      <footer>Controller recommended &middot; D-pad and &#10005; / A work in these menus too</footer>
     </main>
-    <script type="module" src="/src/home/main.ts"></script>
+    <canvas id="game" hidden></canvas>
+    <script type="module" src="/src/app/main.ts"></script>
   </body>
 </html>

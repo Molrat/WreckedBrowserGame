@@ -3,7 +3,8 @@ import type { ClientContext } from '@/session/client/ClientContext';
 import { joinWithDevice } from '@/session/client/joinWithDevice';
 import { ownSeat } from '@/session/client/ownSeat';
 
-// Lobby buttons: ✕/A joins, △/Y toggles ready, ○/B leaves.
+// Lobby buttons: ✕/A joins, △/Y toggles ready, ○/B leaves; ○/B on a controller without a seat
+// goes back to the menu.
 export class LobbyController implements IClientController {
   update(context: ClientContext): void {
     if (context.session.phase === 'inGame') return;
@@ -13,6 +14,7 @@ export class LobbyController implements IClientController {
       if (!seat) {
         const pending = client.bindings.some(b => b.deviceId === pad.id);
         if (!pending && devices.pressed(pad.id, 'cross')) joinWithDevice(context, pad.id);
+        else if (!pending && devices.pressed(pad.id, 'circle')) context.exitToHome();
         continue;
       }
       if (devices.pressed(pad.id, 'triangle')) {

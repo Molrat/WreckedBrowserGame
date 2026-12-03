@@ -23,7 +23,8 @@ export class LobbyScreen implements ISessionScreen {
     drawSettingsPanel(draw, view, w * 0.27, h * 0.6);
     view.drawControls(draw, w * 0.72, h * 0.74);
     const countdown = view.session.phase === 'countdown';
-    neonText(draw, lobbyFooterText(view), w / 2, h - 36, countdown ? SESSION_STYLE.good : SESSION_STYLE.accent, 22);
+    neonText(draw, lobbyFooterText(view), w / 2, h - 48, countdown ? SESSION_STYLE.good : SESSION_STYLE.accent, 22);
+    draw.drawCenteredText('○ / B on a controller without a player: back to the menu', { x: w / 2, y: h - 18 }, SESSION_STYLE.quiet, SESSION_STYLE.font(13, false));
   }
 
   private drawSeats(view: SessionView, draw: IScreenRenderAPI, w: number, h: number): void {

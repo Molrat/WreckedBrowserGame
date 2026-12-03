@@ -3,6 +3,9 @@ import { IContinuousSoundPlayer } from "@/engine/deviceOutput/audio/IContinuousS
 import menuMusicUrl from "@/games/void-racer/assets/music/menu/Brave Space Explorers.mp3";
 import levelTrack1Url from "@/games/void-racer/assets/music/level/Deus_Ex_Tempus.mp3";
 import levelTrack2Url from "@/games/void-racer/assets/music/level/Echoes of Eternity.mp3";
+import { GestureRetry } from "@/games/void-racer/deviceOutput/audio/continuousSounds/GestureRetry";
+import { shuffled } from "@/games/void-racer/deviceOutput/audio/continuousSounds/shuffled";
+import { createMusicAudio } from "@/games/void-racer/deviceOutput/audio/continuousSounds/createMusicAudio";
 import levelTrack3Url from "@/games/void-racer/assets/music/level/Viktor Kraus - Well oiled, shiny Oscillators.wav";
 
 const MUSIC_VOLUME = 0.4;
@@ -15,27 +18,27 @@ export class MusicPlayer implements IContinuousSoundPlayer {
   private activeTrack: HTMLAudioElement | null = null;
   private targetTrack: HTMLAudioElement | null = null;
   private pendingPlay = false;
+  private readonly gestures = new GestureRetry(() => this.tryPlayPending());
 
   constructor() {
-    this.menuTrack = this.createAudio(menuMusicUrl);
+    this.menuTrack = createMusicAudio(menuMusicUrl);
     // Continue the menu music where the Polygoniac home page left off.
     const homeTime = Number(sessionStorage.getItem('polygoniac.menuMusicTime'));
     if (homeTime > 0) {
       this.menuTrack.addEventListener('loadedmetadata', () => { this.menuTrack.currentTime = homeTime; }, { once: true });
     }
-    this.levelTracks = this.shuffled([levelTrack1Url, levelTrack2Url, levelTrack3Url].map(u => this.createAudio(u)));
-    this.addGestureListeners();
+    this.levelTracks = shuffled([levelTrack1Url, levelTrack2Url, levelTrack3Url].map(u => createMusicAudio(u)));
   }
 
   play(state: GameState): void {
     const isMenu = state.ui.openMenu === 'lobby' || state.ui.openMenu === 'endOfGame';
-    const desired = isMenu ? this.menuTrack : this.getNextLevelTrack();
-
-    if (this.targetTrack !== desired) {
-      this.targetTrack = desired;
-    }
-
+    this.targetTrack = isMenu ? this.menuTrack : this.getNextLevelTrack();
     this.crossfade();
+  }
+
+  stop(): void {
+    for (const track of [this.menuTrack, ...this.levelTracks]) track.pause();
+    this.gestures.stop();
   }
 
   private crossfade(): void {
@@ -77,50 +80,18 @@ export class MusicPlayer implements IContinuousSoundPlayer {
     if (current && !current.ended) return current;
     this.currentLevelIndex = (this.currentLevelIndex + 1) % this.levelTracks.length;
     if (this.currentLevelIndex === 0) {
-      this.levelTracks = this.shuffled(this.levelTracks);
+      this.levelTracks = shuffled(this.levelTracks);
     }
     return this.levelTracks[this.currentLevelIndex];
   }
 
-  private addGestureListeners(): void {
-    const tryPlay = () => {
-      if (!this.pendingPlay || !this.activeTrack) return;
-      this.activeTrack.play()
-        .then(() => {
-          this.pendingPlay = false;
-          this.removeGestureListeners();
-        })
-        .catch(() => { /* still blocked */ });
-    };
-    this.gestureHandler = tryPlay;
-    for (const evt of ['click', 'keydown', 'touchstart', 'pointerdown'] as const) {
-      window.addEventListener(evt, tryPlay, { once: false });
-    }
-  }
-
-  private gestureHandler: (() => void) | null = null;
-
-  private removeGestureListeners(): void {
-    if (!this.gestureHandler) return;
-    for (const evt of ['click', 'keydown', 'touchstart', 'pointerdown'] as const) {
-      window.removeEventListener(evt, this.gestureHandler);
-    }
-    this.gestureHandler = null;
-  }
-
-  private createAudio(url: string): HTMLAudioElement {
-    const audio = new Audio(url);
-    audio.preload = 'auto';
-    audio.volume = 0;
-    return audio;
-  }
-
-  private shuffled<T>(arr: T[]): T[] {
-    const a = [...arr];
-    for (let i = a.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [a[i], a[j]] = [a[j], a[i]];
-    }
-    return a;
+  private tryPlayPending(): void {
+    if (!this.pendingPlay || !this.activeTrack) return;
+    this.activeTrack.play()
+      .then(() => {
+        this.pendingPlay = false;
+        this.gestures.stop();
+      })
+      .catch(() => { /* still blocked */ });
   }
 }

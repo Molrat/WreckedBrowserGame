@@ -9,7 +9,7 @@ These coding standards apply to every folder: the engine, the games, and the ses
 - **Open/closed.** Add behaviour by plugging in a new implementation (a new system, a new game in the registry, a new transport, a new join policy). Don't add a `switch` or `if` branch to stable, working code.
 - **Small interfaces.** Each interface serves one kind of caller. No caller depends on members it doesn't use. Prefer several narrow interfaces over one broad contract.
 - **Composition over inheritance.** Inheritance only for a real "is-a" relationship.
-- **Depend on interfaces, not implementations,** wherever a part can be swapped (a transport, a gamepad provider, a physics model). Build the concrete parts in one place: a game's `main.ts`, or the shell.
+- **Depend on interfaces, not implementations,** wherever a part can be swapped (a transport, a gamepad provider, a physics model). Build the concrete parts in one place: a game's `create…` factories, or the shell.
 
 ## A pure core with orchestration around it
 

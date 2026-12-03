@@ -25,4 +25,9 @@ export class Presentation<S extends EngineState, E extends AnyEvent> {
     for (const player of this.parts.soundPlayers) player.play(events);
     for (const effect of this.parts.effectRenderers) effect.render(events);
   }
+
+  // The game is being closed: silence its music and other continuous sounds.
+  stop(): void {
+    for (const player of this.parts.continuousSoundPlayers) player.stop();
+  }
 }

@@ -29,6 +29,7 @@ A **seat** is one player on one device on one client ([Seat.ts](../../../src/ses
 | Lobby | ✕ / A on a free controller | Join |
 | Lobby | △ / Y | Ready / not ready |
 | Lobby | ○ / B | Leave |
+| Lobby | ○ / B on a controller without a seat | Back to the menu |
 | Lobby | D-pad ▲▼ ◀▶ | Choose and change a game setting |
 | Match | ✕ / A on a free controller | Take over a lost seat, or join |
 | Match | Start (Options / Menu) | Pause; that player drives the pause menu |

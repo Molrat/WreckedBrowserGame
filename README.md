@@ -1,8 +1,10 @@
 # Polygoniac
 Browser games built on a shared 2D polygon engine (`src/engine`), live at https://polygoniac.com.
 
-Games (one folder per game in `src/games`, one page per game in a top-level folder of the same name):
-- **Void Racer** (`src/games/void-racer`, page `void-racer/index.html`, served at `/void-racer/`)
+The whole site is one page (`index.html`, code in `src/app`): the home page offers Local and Online, and games run in the same page at `/#/play/<game>`.
+
+Games (one folder per game in `src/games`, listed in `src/app/games/gameRegistry.ts`):
+- **Void Racer** (`src/games/void-racer`, at `/#/play/void-racer`; the old `/void-racer/` link redirects there)
 
 Welcome developer and gamer!
 This is a controller based local multiplayer browser game, made in typescript.
