@@ -1,3 +1,4 @@
+import { random } from '@/engine/utils/random';
 import type { ISystem } from '@/games/void-racer/systems/ISystem';
 import type { GameState } from '@/games/void-racer/state/GameState';
 import type { EventBus } from '@/games/void-racer/events/EventBus';
@@ -25,7 +26,7 @@ export class CarouselSpawnSystem implements ISystem {
       .sort((a, b) => a.platformIndex - b.platformIndex);
 
     for (const platform of newPlatforms) {
-      if (Math.random() < CAROUSEL_SPAWN_PROBABILITY) {
+      if (random() < CAROUSEL_SPAWN_PROBABILITY) {
         state.entities.push(...createCarouselPair(platform.position, platform.platformIndex));
       }
       state.ui.highestPlatformWithCarouselDecision = platform.platformIndex;

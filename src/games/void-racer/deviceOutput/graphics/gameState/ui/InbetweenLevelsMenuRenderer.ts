@@ -46,7 +46,7 @@ export class InbetweenLevelsMenuRenderer implements IScreenRenderer {
       // Player name in their own color
       NeonTextDrawer.drawNeonText(
         draw,
-        player.name ?? `P${Number(player.controllerId) + 1}`,
+        player.name ?? `P${Number(player.seatId) + 1}`,
         colPlayer, y,
         playerColor,
         playerColor,

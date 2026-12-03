@@ -24,7 +24,7 @@ export class EndOfGameMenuRenderer implements IScreenRenderer {
 
     // Winner announcement
     if (winner) {
-      const winnerLabel = winner.name ??`P${Number(winner.controllerId) + 1} WINS!`;
+      const winnerLabel = winner.name ??`P${Number(winner.seatId) + 1} WINS!`;
       NeonTextDrawer.drawNeonText(draw, winnerLabel, width / 2, 115, '#ffffff', winner.fillColor ?? '#ffff00', 'bold 36px Arial, sans-serif');
     }
 
@@ -60,7 +60,7 @@ export class EndOfGameMenuRenderer implements IScreenRenderer {
       NeonTextDrawer.drawNeonText(draw, `#${index + 1}`, colRank, y, '#ffffff', rankColor, 'bold 24px Arial, sans-serif', 10, 6, 3);
 
       // Player name in their own neon color
-      NeonTextDrawer.drawNeonText(draw, player.name ?? `P${Number(player.controllerId) + 1}`, colPlayer, y, '#ffffff', playerColor, 'bold 28px Arial, sans-serif', 12, 7, 3);
+      NeonTextDrawer.drawNeonText(draw, player.name ?? `P${Number(player.seatId) + 1}`, colPlayer, y, '#ffffff', playerColor, 'bold 28px Arial, sans-serif', 12, 7, 3);
 
       // Round scores
       for (let r = 0; r < maxRounds; r++) {

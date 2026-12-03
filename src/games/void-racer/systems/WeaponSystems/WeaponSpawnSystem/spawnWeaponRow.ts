@@ -1,3 +1,4 @@
+import { random } from '@/engine/utils/random';
 import { GameState } from "@/games/void-racer/state/GameState";
 import { Vector2 } from "@/engine/math/Vector2";
 import { WeaponWithAmmo } from "@/games/void-racer/state/entities/WeaponWithAmmo";
@@ -29,7 +30,7 @@ export function spawnWeaponRow(
       x: center.x + direction.x * t,
       y: center.y + direction.y * t,
     };
-    const create = WEAPON_CREATORS[Math.floor(Math.random() * WEAPON_CREATORS.length)];
+    const create = WEAPON_CREATORS[Math.floor(random() * WEAPON_CREATORS.length)];
     state.entities.push(create(pos, spawnPlatformIndex));
   }
 }

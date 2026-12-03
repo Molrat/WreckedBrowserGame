@@ -1,6 +1,6 @@
 # 6. Input
 
-Devices are read **only** by input injectors at the start of each frame. After that, input is ordinary state.
+Devices are read **only** by input injectors, before every simulation step. After that, input is ordinary state.
 
 ## Input injectors
 
@@ -14,6 +14,7 @@ export interface IInputInjector<S extends EngineState = EngineState> {
 |----------|--------|
 | `ControllersInjector(provider)` | `state.input.gamePads`: one `GamepadState` per connected controller |
 | `AspectRatioInjector` | `state.aspectRatio`: window width / height |
+| `KeyPressInjector` | `state.input.keyPressed`: a key went down since the last step |
 
 `ControllersInjector` takes an `IGamepadProvider`. Use `CombinedGamepadProvider([new WebHIDGamepadProvider(), new BrowserGamepadProvider()])`: WebHID (up to 8 PlayStation controllers, work in progress) with the browser Gamepad API (up to 4) as fallback.
 
@@ -28,23 +29,35 @@ A new device (keyboard, touch, mouse) gets a new injector that writes into state
 
 Xbox mapping: A = `cross`, B = `circle`, X = `square`, Y = `triangle`.
 
+## Seats: how input reaches systems
+
+Systems never read devices or `state.input`. Input reaches them through **seats**:
+
+```
+devices ──injectors──► state.input.gamePads (local) ──seat router──► state.seatInputs (simulation) ──► systems
+```
+
+- A **seat** is one player on one device. `state.seatInputs` holds one `SeatInput` per seat ([SeatInput.ts](../../../src/engine/state/input/SeatInput.ts)): `seatId`, `connected`, `current`, `previous`.
+- The **seat router** (an `ISeatInputRouter` in `src/session/input/`) fills `seatInputs` before every step. It decides which device feeds which seat, so the same systems work for local pads and, later, for players on other machines. For now `IdentitySeatRouter` gives every local gamepad its own seat, named after the gamepad.
+- A seat whose device disappears stays in `seatInputs` with `connected: false` and its last input.
+
 ## Current vs previous
 
-State keeps two snapshots: `state.input.gamePads` (this frame) and `state.input.previousGamepads` (last frame). `SetPreviousButtonsSystem` copies current → previous and **must be the last system**.
+Each seat keeps two snapshots: `current` (this step) and `previous` (last step). `SetPreviousButtonsSystem` copies current → previous and **must be the last system**.
 
 Detect a press with the helpers in [gamepadButtons.ts](../../../src/engine/state/input/gamepadButtons.ts):
 
 ```ts
 import { justPressed, anyButtonJustPressed } from '@/engine/state/input/gamepadButtons';
 
-if (justPressed(pad, prev, 'cross')) { /* fires once per press */ }
+if (justPressed(seat.current, seat.previous, 'cross')) { /* fires once per press */ }
 ```
 
 Never compare `pad.cross && !prev.cross` by hand.
 
 ## Players and controllers
 
-- An entity controlled by a gamepad has the `Controllable` component: `controllerId`, `currentGamepad`, `previousGamepad`.
-- `AssignButtonsToPlayerSystem` copies the matching pad from `state.input` onto each `Controllable` entity every frame.
+- An entity controlled by a player has the `Controllable` component: `seatId`, `currentGamepad`, `previousGamepad`.
+- `AssignButtonsToPlayerSystem` copies the matching seat's input onto each `Controllable` entity every step.
 - A game turns buttons into **intent** in its own system (e.g. `GamepadActionIntentSystem` fills the engine's `ActionIntent` component: `firePressed`, `fireHeld`, `boostLeft`, ...). Gameplay systems read the intent, not the buttons, so AI players or replays can fill the same component.
-- Menus (before players exist) read `state.input.gamePads` / `previousGamepads` directly.
+- Menus (before players exist) read `state.seatInputs` directly.

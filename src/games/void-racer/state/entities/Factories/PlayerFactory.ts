@@ -5,11 +5,12 @@ import { CAR_PHYSICS } from '@/games/void-racer/config/carPhysicsConstants';
 import { PLAYER_COLOR_PALETTE, CAR_SHAPE, CAR_BORDER_WIDTH, CAR_DEPTH, CAR_FILL_COLOR } from '@/games/void-racer/config/carAppearanceConstants';
 import { createWheelsForPlayer } from '@/games/void-racer/state/entities/Factories/WheelFactory';
 import { BOOST } from '@/games/void-racer/config/boostConstants';
+import { createNeutralGamepad } from '@/engine/state/input/createNeutralGamepad';
 import { createEmptyActionIntent } from '@/engine/state/components/ActionIntent';
 
 export class PlayerFactory {
-  static create(controllerId: string): Player {
-    const idx = Number(controllerId) || 0;
+  static create(seatId: string): Player {
+    const idx = Number(seatId) || 0;
     const color = PLAYER_COLOR_PALETTE[idx % PLAYER_COLOR_PALETTE.length][0];
     const name = PLAYER_COLOR_PALETTE[idx % PLAYER_COLOR_PALETTE.length][1];
     return {
@@ -39,55 +40,9 @@ export class PlayerFactory {
       borderWidth: CAR_BORDER_WIDTH,
       depth: CAR_DEPTH,  // players above platforms
       // Controllable
-      controllerId,
-      currentGamepad: {
-        id: controllerId,
-        leftStick: { x: 0, y: 0 },
-        rightStick: { x: 0, y: 0 },
-        leftTrigger: 0,
-        rightTrigger: 0,
-        triangle: false,
-        cross: false,
-        square: false,
-        circle: false,
-        l1: false,
-        r1: false,
-        l2: false,
-        r2: false,
-        l3: false,
-        r3: false,
-        dpadUp: false,
-        dpadDown: false,
-        dpadLeft: false,
-        dpadRight: false,
-        start: false,
-        select: false,
-        home: false,
-      },
-      previousGamepad: {
-        id: controllerId,
-        leftStick: { x: 0, y: 0 },
-        rightStick: { x: 0, y: 0 },
-        leftTrigger: 0,
-        rightTrigger: 0,
-        triangle: false,
-        cross: false,
-        square: false,
-        circle: false,
-        l1: false,
-        r1: false,
-        l2: false,
-        r2: false,
-        l3: false,
-        r3: false,
-        dpadUp: false,
-        dpadDown: false,
-        dpadLeft: false,
-        dpadRight: false,
-        start: false,
-        select: false,
-        home: false,
-      },
+      seatId,
+      currentGamepad: createNeutralGamepad(seatId),
+      previousGamepad: createNeutralGamepad(seatId),
       // car properties
       lengthToFrontAxle: CAR_PHYSICS.lengthToFrontAxle,    // m from center
       lengthToRearAxle: CAR_PHYSICS.lengthToRearAxle,     // m from center
@@ -137,8 +92,8 @@ export class PlayerFactory {
     };
   }
 
-  static createWithWheels(controllerId: string): [Player, ...CarPart[]] {
-    const player = PlayerFactory.create(controllerId);
+  static createWithWheels(seatId: string): [Player, ...CarPart[]] {
+    const player = PlayerFactory.create(seatId);
     const wheels = createWheelsForPlayer(player.id);
     return [player, ...wheels];
   }

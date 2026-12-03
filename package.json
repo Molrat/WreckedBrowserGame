@@ -5,10 +5,12 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "check:engine": "node scripts/check-engine-imports.mjs",
-    "build": "node scripts/check-engine-imports.mjs && vite build",
+    "typecheck": "tsc --noEmit -p .",
+    "check:layers": "node scripts/check-layers.mjs",
+    "build": "node scripts/check-layers.mjs && tsc --noEmit -p . && vite build",
     "preview": "vite preview",
-    "test": "vitest"
+    "test": "vitest run",
+    "test:watch": "vitest"
   },
   "devDependencies": {
     "@types/node": "^25.0.8",

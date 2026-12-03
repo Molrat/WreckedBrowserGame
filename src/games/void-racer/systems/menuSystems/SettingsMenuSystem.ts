@@ -20,17 +20,13 @@ export class SettingsMenuSystem implements ISystem {
             this.wasActive = true;
             return;
         }
-        const { gamePads, previousGamepads } = state.input;
-        if (gamePads.length !== previousGamepads.length) return;
-
         const menu = state.ui.settingsMenu;
 
-        for (let i = 0; i < gamePads.length; i++) {
+        for (const seat of state.seatInputs) {
             // A press may have started the race; stop so a second pad can't act on a closed menu.
             if (state.ui.openMenu !== 'settingsMenu') return;
-            const pad = gamePads[i];
-            const prev = previousGamepads[i];
-            if (!prev) continue;
+            const pad = seat.current;
+            const prev = seat.previous;
 
             if (justPressed(pad, prev, 'dpadUp')) menu.selectedIndex = wrap(menu.selectedIndex - 1);
             if (justPressed(pad, prev, 'dpadDown')) menu.selectedIndex = wrap(menu.selectedIndex + 1);
@@ -43,8 +39,8 @@ export class SettingsMenuSystem implements ISystem {
 
     private startRace(state: GameState): void {
         for (const pc of state.ui.startMenu.playerConnections) {
-            if (pc.status === 'ready' && pc.controllerId) {
-                state.entities.push(...PlayerFactory.createWithWheels(pc.controllerId));
+            if (pc.status === 'ready' && pc.seatId) {
+                state.entities.push(...PlayerFactory.createWithWheels(pc.seatId));
             }
         }
         state.ui.openMenu = null;

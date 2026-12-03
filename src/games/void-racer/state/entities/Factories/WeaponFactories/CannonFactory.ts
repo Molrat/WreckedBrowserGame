@@ -1,3 +1,4 @@
+import { random } from '@/engine/utils/random';
 import { nextId } from "@/engine/utils/id";
 import { WeaponWithAmmo } from "@/games/void-racer/state/entities/WeaponWithAmmo";
 import { Vector2 } from "@/engine/math/Vector2";
@@ -14,7 +15,7 @@ export function createCannon(
   position: Vector2,
   spawnPlatformIndex: number
 ): WeaponWithAmmo {
-  const relativeOrientation = Math.random() < 0.5
+  const relativeOrientation = random() < 0.5
     ? Math.PI / 2
     : (3 * Math.PI) / 2;
 

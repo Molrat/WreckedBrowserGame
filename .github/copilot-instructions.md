@@ -13,7 +13,8 @@ When code disagrees with those docs, the docs win: don't copy the deviation, and
 - **Systems** hold the logic. They find entities only through queries (`queries/X/isX.ts` + `IX.ts`) and work only on the query's interface.
 - **Events are for side effects only** (sound, visual effects). Nothing that reads events may change state.
 - **Renderers never call `CanvasRenderingContext2D` directly.** Add a static helper in `deviceOutput/graphics/common/` instead.
-- **The engine never imports from outside `src/engine`.** `npm run check:engine` enforces this.
+- **Imports only point inward** ([layers.md](../docs/architecture/layers.md)). `npm run check:layers` enforces this.
+- **Simulation code uses `random()` and `nextId()` from `src/engine/utils`, never `Math.random()`.** Systems read input only from `state.seatInputs`.
 - **Never use `any`.** One class, type or interface per file. Files under 100 lines.
 - **New dependencies and architectural changes are discussed first.**
 - **After every change,** update the docs and tests that cover it.

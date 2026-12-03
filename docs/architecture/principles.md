@@ -19,8 +19,8 @@ These coding standards apply to every folder: the engine, the games, and the ses
 
 ## Dependency direction
 
-- **Imports only point inward.** `src/engine` imports nothing outside itself. `npm run check:engine` enforces this, and it also runs in `npm run build`.
-- New layers get their rules added to the same check before they get code. See the [README](README.md) for the planned layers.
+- **Imports only point inward.** [layers.md](layers.md) lists what each folder may import. `npm run check:layers` enforces it, and it also runs in `npm run build`.
+- New layers get their rules added to the same check before they get code.
 - Never break a rule to get around the check. If a dependency seems unavoidable, the design is wrong: discuss it first.
 
 ## Code
@@ -50,4 +50,4 @@ Three layers. Each behaviour is tested at one layer only.
 
 - **Update the docs** that describe what changed, in the same change.
 - **Add or update the tests** for it.
-- Run `npm run build` (import check + bundle) and `npm test`.
+- Run `npm test` and `npm run build` (layer check + type check + bundle).

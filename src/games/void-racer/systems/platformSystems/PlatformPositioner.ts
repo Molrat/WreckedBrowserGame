@@ -1,3 +1,4 @@
+import { random } from '@/engine/utils/random';
 import type { Vector2 } from '@/engine/math/Vector2';
 import { PLATFORM_SIZE } from '@/games/void-racer/config/platformConstants';
 
@@ -27,10 +28,10 @@ export function computeNextPosition(frontPos: Vector2, existingPositions: Vector
 }
 
 function generateAdjacentCandidate(frontPos: Vector2): Vector2 {
-  const dir = DIRECTIONS[Math.floor(Math.random() * DIRECTIONS.length)];
+  const dir = DIRECTIONS[Math.floor(random() * DIRECTIONS.length)];
   const vec = directionVectors[dir];
   const maxSlide = PLATFORM_SIZE - MIN_ADJACENCY;
-  const slide = (Math.random() * 2 - 1) * maxSlide;
+  const slide = (random() * 2 - 1) * maxSlide;
 
   if (vec.x !== 0) {
     return { x: frontPos.x + vec.x * PLATFORM_SIZE, y: frontPos.y + slide };

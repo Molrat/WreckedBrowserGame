@@ -3,47 +3,15 @@ import type { ISystem } from '@/games/void-racer/systems/ISystem';
 import type { EventBus } from '@/games/void-racer/events/EventBus';
 import { anyButtonJustPressed } from '@/engine/state/input/gamepadButtons';
 
+// The title screen: any gamepad button or keyboard key moves on to the start menu.
+// (Reading the keyboard flag from local input is temporary: the shell takes this screen over in phase 2.)
 export class IntroMenuSystem implements ISystem {
-  private anyKeyPressed = false;
-  private anyMousePressed = false;
-
-  constructor() {
-    // Listen for keyboard events
-    window.addEventListener('keydown', () => {
-      this.anyKeyPressed = true;
-    });
-
-    // Listen for mouse events
-    window.addEventListener('mousedown', () => {
-      this.anyMousePressed = true;
-    });
-  }
-
   update(state: GameState, _eventBus: EventBus, _dt: number): void {
     if (state.ui.openMenu !== 'intro') return;
 
-    let isButtonPressed = false;
-
-    // Check if any gamepad button was pressed
-    for (let i = 0; i < state.input.gamePads.length; i++) {
-      const current = state.input.gamePads[i];
-      const previous = state.input.previousGamepads[i];
-      
-      if (anyButtonJustPressed(current, previous)) {
-        isButtonPressed = true;
-        break;
-      }
-    }
-
-    // Check if any keyboard key was pressed
-    if (this.anyKeyPressed) {
-      isButtonPressed = true;
-    }
-
-    if (isButtonPressed) {
+    const anyPadPressed = state.seatInputs.some(seat => anyButtonJustPressed(seat.current, seat.previous));
+    if (anyPadPressed || state.input.keyPressed) {
       state.ui.openMenu = 'start';
-      this.anyKeyPressed = false;
-      this.anyMousePressed = false;
     }
   }
 }
