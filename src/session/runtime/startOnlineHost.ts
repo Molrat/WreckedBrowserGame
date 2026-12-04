@@ -19,6 +19,7 @@ import { isRoomCreated } from '@/session/net/relayMessageGuards';
 import { SessionSounds } from '@/session/ui/SessionSounds';
 import { sessionScreens } from '@/session/ui/sessionScreens';
 import { SessionLoop } from '@/session/runtime/SessionLoop';
+import { BackgroundSafeClock } from '@/session/runtime/clock/BackgroundSafeClock';
 
 // Hosts an online game: this page simulates it, as in local play, and the relay connects other
 // players to it. Local controllers play here too.
@@ -47,6 +48,7 @@ export async function startOnlineHost<S extends EngineState, E extends AnyEvent>
     roomCode: code,
     network: new HostNetwork(relay, host, remote, announce),
     onStop: () => relay.close(),
+    clock: new BackgroundSafeClock(),
   });
   relay.onClose(() => options.exitToHome('Lost the connection to the game server.'));
   loop.start();

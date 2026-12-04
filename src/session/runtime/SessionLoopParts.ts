@@ -11,6 +11,7 @@ import type { SessionSeatRouter } from '@/session/input/SessionSeatRouter';
 import type { LocalClient } from '@/session/client/LocalClient';
 import type { ISessionScreen } from '@/session/ui/ISessionScreen';
 import type { SessionSounds } from '@/session/ui/SessionSounds';
+import type { IFrameClock } from '@/session/runtime/clock/IFrameClock';
 
 // Everything a session loop drives, built by startLocalSession.
 export type SessionLoopParts<S extends EngineState, E extends AnyEvent> = {
@@ -29,4 +30,5 @@ export type SessionLoopParts<S extends EngineState, E extends AnyEvent> = {
   roomCode?: string;
   network?: { afterFrame(events: E[], seconds: number): void };   // an online host's network
   onStop?(): void;
+  clock?: IFrameClock;   // default: requestAnimationFrame
 };

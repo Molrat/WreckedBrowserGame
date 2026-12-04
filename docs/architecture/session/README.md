@@ -19,7 +19,7 @@ src/session/
 ├─ client/     # LocalClient and its controllers: turn button presses into commands
 ├─ input/      # LocalDevices (the page's controllers) and SessionSeatRouter (devices → seat input)
 ├─ ui/         # the session's canvas screens: lobby, banners, pause menu, scoreboard; session sounds
-└─ runtime/    # SessionLoop (the clock), GameStepper, startLocalSession
+└─ runtime/    # SessionLoop, its frame clocks (clock/), GameStepper, startLocalSession
 ```
 
 ## Rules

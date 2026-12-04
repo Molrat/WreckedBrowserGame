@@ -2,8 +2,10 @@ import type { EngineState } from '@/engine/core/EngineState';
 import type { AnyEvent } from '@/engine/core/EngineEvent';
 import type { SessionLoopParts } from '@/session/runtime/SessionLoopParts';
 import type { ClientContext } from '@/session/client/ClientContext';
+import type { IFrameClock } from '@/session/runtime/clock/IFrameClock';
 import { GameStepper } from '@/session/runtime/GameStepper';
 import { buildSessionView } from '@/session/runtime/buildSessionView';
+import { AnimationFrameClock } from '@/session/runtime/clock/AnimationFrameClock';
 
 // Longest frame the presentation and session timers are allowed to see.
 const MAX_FRAME_SECONDS = 0.1;
@@ -13,11 +15,12 @@ const MAX_FRAME_SECONDS = 0.1;
 export class SessionLoop<S extends EngineState, E extends AnyEvent> {
   private readonly stepper: GameStepper<S, E>;
   private readonly context: ClientContext;
+  private readonly clock: IFrameClock;
   private lastTime = 0;
   private wasRunning = false;
-  private frameRequest = 0;
 
   constructor(private readonly parts: SessionLoopParts<S, E>) {
+    this.clock = parts.clock ?? new AnimationFrameClock();
     this.stepper = new GameStepper<S, E>(parts.game.simulation, parts.router);
     this.context = {
       session: parts.host.session,
@@ -32,11 +35,11 @@ export class SessionLoop<S extends EngineState, E extends AnyEvent> {
 
   start(): void {
     this.lastTime = performance.now();
-    this.frameRequest = requestAnimationFrame(now => this.tick(now));
+    this.clock.request(now => this.tick(now));
   }
 
   stop(): void {
-    cancelAnimationFrame(this.frameRequest);
+    this.clock.cancel();
     this.parts.game.presentation.stop();
     this.parts.onStop?.();
   }
@@ -59,6 +62,6 @@ export class SessionLoop<S extends EngineState, E extends AnyEvent> {
     const { definition, clientState } = this.parts;
     const view = buildSessionView(definition, game, host.session, clientState, devices, state, this.parts.roomCode ?? null);
     for (const screen of this.parts.screens) screen.render(view, this.parts.screenDraw);
-    this.frameRequest = requestAnimationFrame(next => this.tick(next));
+    this.clock.request(next => this.tick(next));
   }
 }

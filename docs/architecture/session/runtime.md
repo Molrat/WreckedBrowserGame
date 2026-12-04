@@ -2,6 +2,13 @@
 
 `startLocalSession(definition, options)` ([startLocalSession.ts](../../../src/session/runtime/startLocalSession.ts)) builds the parts below and starts the `SessionLoop`, which owns the clock.
 
+## The clock
+
+`SessionLoop` asks an `IFrameClock` (`runtime/clock/`) for each frame:
+
+- **`AnimationFrameClock`** (the default, local play): `requestAnimationFrame`. A hidden tab gets no frames, which pauses the game, as players expect.
+- **`BackgroundSafeClock`** (online host): animation frames, plus a dedicated worker (`frameTicker.worker.ts`) ticking 60 times a second. When animation frames stall for 50 ms, the ticks run the frame instead, so the host keeps simulating and sending snapshots when its tab is hidden. Browsers barely throttle a worker's timers, and its messages still reach a hidden page.
+
 ## One display frame
 
 ```
