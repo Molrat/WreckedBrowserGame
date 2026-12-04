@@ -20,6 +20,7 @@ export class HostNetwork<S extends EngineState, E extends AnyEvent> {
   private sinceSnapshot = 0;
   private lastSession = '';
   private lastAnnouncement = '';
+  private readonly inputAcks: Record<string, number> = {};
 
   constructor(
     private readonly relay: RelayConnection,
@@ -36,7 +37,7 @@ export class HostNetwork<S extends EngineState, E extends AnyEvent> {
     this.sinceSnapshot += seconds;
     if (this.sinceSnapshot < SNAPSHOT_SECONDS) return;
     this.sinceSnapshot = 0;
-    this.toClients({ type: 'snapshot', snapshot: this.encoder.encode(this.host.state, this.events) });
+    this.toClients({ type: 'snapshot', snapshot: this.encoder.encode(this.host.state, this.events), inputAcks: this.inputAcks });
     this.events = [];
     // The session goes out at the same rate: its timers (countdowns, lost seats) change every frame.
     const session = JSON.stringify(this.host.session);
@@ -51,8 +52,9 @@ export class HostNetwork<S extends EngineState, E extends AnyEvent> {
     if (message.type === 'peerJoined') {
       this.toClients({ type: 'session', session: this.host.session }, message.clientId);
       const keyframe = new SnapshotEncoder().encode(this.host.state, [], true);
-      this.toClients({ type: 'snapshot', snapshot: keyframe }, message.clientId);
+      this.toClients({ type: 'snapshot', snapshot: keyframe, inputAcks: this.inputAcks }, message.clientId);
     } else if (message.type === 'peerLeft') {
+      delete this.inputAcks[message.clientId];
       for (const seat of this.host.session.seats.filter(s => s.clientId === message.clientId)) {
         this.host.apply({ type: 'disconnect', seatId: seat.seatId });
       }
@@ -66,6 +68,7 @@ export class HostNetwork<S extends EngineState, E extends AnyEvent> {
     if (message?.type === 'command' && isCommandAllowed(this.host.session, clientId, message.command)) {
       this.host.apply(message.command);
     } else if (message?.type === 'input') {
+      this.inputAcks[clientId] = Math.max(this.inputAcks[clientId] ?? 0, message.seq);
       for (const { seatId, pad } of message.inputs) {
         if (this.host.session.seats.some(s => s.seatId === seatId && s.clientId === clientId)) this.remote.set(seatId, pad);
       }

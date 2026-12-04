@@ -9,6 +9,7 @@ import { applySnapshot } from '@/session/net/applySnapshot';
 import { InputSender } from '@/session/net/InputSender';
 import { SNAPSHOT_SECONDS } from '@/session/net/HostNetwork';
 import { buildSessionView } from '@/session/runtime/buildSessionView';
+import { ClientPrediction } from '@/session/net/prediction/ClientPrediction';
 
 const MAX_FRAME_SECONDS = 0.1;
 
@@ -17,6 +18,7 @@ const MAX_FRAME_SECONDS = 0.1;
 export class RemoteClientLoop<S extends EngineState, E extends AnyEvent> {
   private readonly inbox: HostToClient[] = [];
   private readonly inputs: InputSender;
+  private readonly prediction: ClientPrediction<S, E>;
   private readonly context: ClientContext;
   private poses: PoseSnapshot = new Map();
   private snapshotAt = 0;
@@ -26,6 +28,7 @@ export class RemoteClientLoop<S extends EngineState, E extends AnyEvent> {
 
   constructor(readonly parts: RemoteClientParts<S, E>) {
     this.inputs = new InputSender(parts.relay);
+    this.prediction = new ClientPrediction(parts.game.simulation, parts.session, parts.clientState);
     this.unsubscribe = parts.relay.onMessage(message => {
       if (message.type === 'fromHost') this.inbox.push(message.payload as HostToClient);
       if (message.type === 'hostChanged') parts.onHostChanged(message.hostClientId, message.previousHostClientId);
@@ -63,11 +66,14 @@ export class RemoteClientLoop<S extends EngineState, E extends AnyEvent> {
     this.lastTime = now;
     devices.poll();
     this.parts.client.update(this.context, seconds);
-    this.inputs.update(this.parts.session, this.parts.clientState, devices, seconds);
+    const input = this.inputs.update(this.parts.session, this.parts.clientState, devices, seconds);
     const events = this.readInbox(now);
+    this.prediction.onFrame(seconds, input);
     for (const injector of this.parts.viewInjectors) injector.injectInputIntoState(state);
     const alpha = Math.min(1, (now - this.snapshotAt) / 1000 / SNAPSHOT_SECONDS);
-    game.presentation.present(state, events, seconds, this.poses, alpha);
+    const shown = this.prediction.show(state, this.poses);
+    game.presentation.present(state, events, seconds, shown.poses, alpha);
+    shown.restore();
     const { definition, session, clientState, roomCode } = this.parts;
     const view = buildSessionView(definition, game, session, clientState, devices, state, roomCode);
     for (const screen of this.parts.screens) screen.render(view, this.parts.screenDraw);
@@ -86,6 +92,7 @@ export class RemoteClientLoop<S extends EngineState, E extends AnyEvent> {
       // The host's events are the game's own event type; they only travel as plain data.
       events.push(...(message.snapshot.events as E[]));
       this.snapshotAt = now;
+      this.prediction.onSnapshot(this.parts.state, message.inputAcks);
     }
     return events;
   }

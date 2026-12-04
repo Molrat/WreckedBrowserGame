@@ -26,12 +26,12 @@ All messages are JSON over one WebSocket per page. Types: [src/protocol/relay/](
 | Client → host (`ClientToHost`) | Host does |
 |--------------------------------|-----------|
 | `command { command }` | Applies the `SessionCommand` if `isCommandAllowed`: a client may join as itself and ready, leave, disconnect or reconnect **its own** seats; nothing else |
-| `input { inputs: SeatPad[] }` | Stores each pad for that client's own seats; `SessionSeatRouter` feeds them to the game. Sent when it changes, and at least every 0.25 s |
+| `input { seq, inputs: SeatPad[] }` | Stores each pad for that client's own seats; `SessionSeatRouter` feeds them to the game, and remembers `seq` as that client's input ack. During a match sent every simulation step (60 per second at most); otherwise when it changes and at least every 0.25 s |
 
 | Host → client (`HostToClient`) | Client does |
 |--------------------------------|-------------|
 | `session { session }` | Replaces its copy of the session state (seats, phase, settings). Sent with a snapshot when it changed since the last one |
-| `snapshot { snapshot }` | `applySnapshot` into its copy of the game state, then hands `events` to the game's sounds and effects. 20 per second |
+| `snapshot { snapshot, inputAcks }` | `applySnapshot` into its copy of the game state, then hands `events` to the game's sounds and effects. `inputAcks`: per client, the last input `seq` the host had when it took the snapshot (for prediction). 20 per second |
 
 A `StateSnapshot` holds every non-entity field of the simulation state, the entities that changed since the previous snapshot, the ids of removed entities, and the game's events since then. A joining client gets a keyframe (all entities) first. Never sent: the local fields (`input`, `camera`, `aspectRatio`), `seatInputs`, and the entity fields `currentGamepad` and `previousGamepad` (`restoreUnsyncedFields` puts neutral ones back when a client's copy must be stepped).
 
