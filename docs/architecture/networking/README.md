@@ -23,7 +23,7 @@ Online play reuses the session layer unchanged: **the host's page runs the same 
 - **WebSockets through the relay** (`/ws` on the site). Delivery is ordered and reliable, so snapshots can be deltas against the previous one; `ws` compresses messages (per-message deflate).
 - **No host migration, WebRTC or client-side prediction yet.** If the host leaves, the room closes and everyone goes back to the Online screen with a notice. Your own input therefore reaches the screen after one round trip.
 - **Pause is personal online**: the pause menu opens for that player only and their seat gets neutral input; the game keeps running. Only the host can send everyone back to the lobby or change game settings.
-- **Known limit:** the host's simulation runs on the page's animation frames, so it stops while the host's tab is hidden. Moving it to a Web Worker is the next step for robustness.
+- **The host keeps running in the background.** Its loop uses `BackgroundSafeClock`: animation frames while the page is shown, and a tiny worker's ticks (about 20 frames a second) once animation frames stall for 50 ms, as they do in a hidden tab or a minimized window. The simulation itself stays on the page; only the clock comes from the worker. Moving the whole simulation into a worker would split every game's presentation from its state, for no gain players would notice.
 
 ## Where things live
 
