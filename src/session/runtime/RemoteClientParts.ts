@@ -28,4 +28,5 @@ export type RemoteClientParts<S extends EngineState, E extends AnyEvent> = {
   sounds: SessionSounds;
   roomCode: string;
   exitToHome(message?: string): void;
+  onHostChanged(hostClientId: string, previousHostClientId: string): void;
 };

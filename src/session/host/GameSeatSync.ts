@@ -31,6 +31,11 @@ export class GameSeatSync<S extends EngineState, E extends AnyEvent> {
     withSimulationContext(state, () => this.game.startMatch(state));
   }
 
+  // Taking over a match that is already running: its playing seats already have players.
+  adopt(session: SessionState): void {
+    for (const seat of session.seats) if (isPlayingSeat(seat)) this.inGame.add(seat.seatId);
+  }
+
   reset(): void {
     this.inGame.clear();
   }

@@ -22,12 +22,13 @@ export class RemoteClientLoop<S extends EngineState, E extends AnyEvent> {
   private snapshotAt = 0;
   private lastTime = 0;
   private frameRequest = 0;
+  private readonly unsubscribe: () => void;
 
-  constructor(private readonly parts: RemoteClientParts<S, E>) {
+  constructor(readonly parts: RemoteClientParts<S, E>) {
     this.inputs = new InputSender(parts.relay);
-    parts.relay.onMessage(message => {
+    this.unsubscribe = parts.relay.onMessage(message => {
       if (message.type === 'fromHost') this.inbox.push(message.payload as HostToClient);
-      if (message.type === 'roomClosed') parts.exitToHome('The host closed the room.');
+      if (message.type === 'hostChanged') parts.onHostChanged(message.hostClientId, message.previousHostClientId);
     });
     this.context = {
       session: parts.session, client: parts.clientState, devices: parts.devices, settings: parts.definition.settings,
@@ -46,6 +47,14 @@ export class RemoteClientLoop<S extends EngineState, E extends AnyEvent> {
     cancelAnimationFrame(this.frameRequest);
     this.parts.game.presentation.stop();
     this.parts.relay.close();
+  }
+
+  // Host migration: this page takes over. Applies what the previous host still sent and stops showing,
+  // but keeps the connection and the game's presentation for the host loop that follows.
+  handOver(): void {
+    cancelAnimationFrame(this.frameRequest);
+    this.unsubscribe();
+    this.readInbox(performance.now());
   }
 
   private tick(now: number): void {

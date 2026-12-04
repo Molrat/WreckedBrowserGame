@@ -10,4 +10,4 @@ export type RelayServerMessage =
   | { type: 'peerLeft'; clientId: string }
   | { type: 'fromClient'; clientId: string; payload: unknown }
   | { type: 'fromHost'; payload: unknown }
-  | { type: 'roomClosed' };
+  | { type: 'hostChanged'; hostClientId: string; previousHostClientId: string };   // the host left; hostClientId took over

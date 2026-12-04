@@ -7,7 +7,8 @@
 | `main.ts` | Starts the server on `PORT` (default 8787) |
 | `RelayServer.ts` | Accepts connections, parses messages, pings every 15 s and drops connections that don't answer |
 | `handleClientMessage.ts` | Carries out one message: hello, watch, create, update, join, pass along |
-| `leaveRoom.ts` | A client leaving tells the host; a host leaving closes the room for everyone |
+| `leaveRoom.ts` | A client leaving tells the host; a host leaving hands the room on, or closes it if nobody else is in it |
+| `promoteNewHost.ts` | Makes the longest-connected client the host and tells everyone in the room (`hostChanged`) |
 | `RoomRegistry.ts`, `createRoomCode.ts` | Open rooms by 4-letter code (no I or O) |
 | `sanitizeAnnouncement.ts` | Trims a host's room description to known fields and sizes |
 | `watchForNewRelease.ts` | In production, restarts the relay when a deploy brings a changed `relay.mjs` |

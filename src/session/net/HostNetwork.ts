@@ -34,11 +34,11 @@ export class HostNetwork<S extends EngineState, E extends AnyEvent> {
   afterFrame(events: E[], seconds: number): void {
     this.events.push(...events);
     this.sinceSnapshot += seconds;
-    if (this.sinceSnapshot >= SNAPSHOT_SECONDS) {
-      this.sinceSnapshot = 0;
-      this.toClients({ type: 'snapshot', snapshot: this.encoder.encode(this.host.state, this.events) });
-      this.events = [];
-    }
+    if (this.sinceSnapshot < SNAPSHOT_SECONDS) return;
+    this.sinceSnapshot = 0;
+    this.toClients({ type: 'snapshot', snapshot: this.encoder.encode(this.host.state, this.events) });
+    this.events = [];
+    // The session goes out at the same rate: its timers (countdowns, lost seats) change every frame.
     const session = JSON.stringify(this.host.session);
     if (session !== this.lastSession) this.toClients({ type: 'session', session: this.host.session });
     this.lastSession = session;

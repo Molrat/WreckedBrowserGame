@@ -2,6 +2,7 @@ import type { GameState } from '@/games/void-racer/state/GameState';
 import type { ISystem } from '@/games/void-racer/systems/ISystem';
 import type { EventBus } from '@/games/void-racer/events/EventBus';
 import { justPressed } from '@/engine/state/input/gamepadButtons';
+import { allConnected } from '@/engine/utils/allConnected';
 import { isPlayer } from '@/games/void-racer/queries/Player/isPlayer';
 
 export class EndOfGameMenuSystem implements ISystem {
@@ -17,7 +18,7 @@ export class EndOfGameMenuSystem implements ISystem {
       }
     }
 
-    const allPlayersReady = players.length > 0 && players.every(p => p.readyForNextRound);
+    const allPlayersReady = allConnected(state, players, p => p.readyForNextRound);
 
     if (!allPlayersReady) return;
 
