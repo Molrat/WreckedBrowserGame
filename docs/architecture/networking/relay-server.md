@@ -16,4 +16,5 @@
 
 - **Development:** `npm run relay` (builds `server/dist/relay.mjs` with Vite, then runs it). `npm run dev` and `npm run preview` forward `/ws` to `localhost:8787`.
 - **Tests:** `tests/net/online.test.ts` starts a relay in-process on a free port and plays host and client against it.
+- **Bundle check:** `npm run relay:build` ends with `scripts/check-relay-bundle.mjs`, which starts the built file and sends it real messages. Bundling can break what the source tests can't see: `ws`'s optional native add-ons once became empty modules and crashed the relay on its first message over 32 bytes (`server/vite.config.ts` now switches them off).
 - **Production:** deployed with the site on every push to `main`: the workflow ships the bundled `relay.mjs`, `deploy.sh` installs it when it changed, and the relay restarts itself on the new file. See [deploy/README.md](../../../deploy/README.md) → "Relay".
