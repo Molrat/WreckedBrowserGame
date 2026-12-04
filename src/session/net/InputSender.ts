@@ -3,19 +3,24 @@ import type { SessionState } from '@/session/state/SessionState';
 import type { LocalDevices } from '@/session/input/LocalDevices';
 import type { RelayConnection } from '@/session/net/RelayConnection';
 import type { SeatPad } from '@/session/net/SeatPad';
+import type { SentInput } from '@/session/net/prediction/SentInput';
 import { createNeutralGamepad } from '@/engine/state/input/createNeutralGamepad';
 
-// Unchanged input is still resent this often, as a keep-alive for held buttons.
+// Outside a match, unchanged input is still resent this often, as a keep-alive for held buttons.
 const RESEND_SECONDS = 0.25;
+// During a match input goes out every simulation step (at most), so the host can confirm each one for prediction.
+const IN_GAME_SECONDS = 1 / 60 - 0.002;
 
-// A client's side of input: sends the host its seats' controllers whenever they change.
+// A client's side of input: sends the host its seats' controllers, numbered so the host can acknowledge them.
 export class InputSender {
   private last = '';
   private sinceSent = 0;
+  private seq = 0;
 
   constructor(private readonly relay: RelayConnection) {}
 
-  update(session: SessionState, client: ClientState, devices: LocalDevices, seconds: number): void {
+  // Returns this frame's input and the number of the last message that carried it.
+  update(session: SessionState, client: ClientState, devices: LocalDevices, seconds: number): SentInput {
     const inputs: SeatPad[] = [];
     for (const binding of client.bindings) {
       if (!session.seats.some(s => s.seatId === binding.seatId)) continue;
@@ -25,9 +30,14 @@ export class InputSender {
     }
     const json = JSON.stringify(inputs);
     this.sinceSent += seconds;
-    if (inputs.length === 0 || (json === this.last && this.sinceSent < RESEND_SECONDS)) return;
-    this.relay.send({ type: 'toHost', payload: { type: 'input', inputs } });
-    this.last = json;
-    this.sinceSent = 0;
+    const interval = session.phase === 'inGame' ? IN_GAME_SECONDS : RESEND_SECONDS;
+    const due = json !== this.last || this.sinceSent >= interval;
+    if (inputs.length > 0 && due) {
+      this.seq += 1;
+      this.relay.send({ type: 'toHost', payload: { type: 'input', seq: this.seq, inputs } });
+      this.last = json;
+      this.sinceSent = 0;
+    }
+    return { seq: this.seq, inputs };
   }
 }

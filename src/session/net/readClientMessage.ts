@@ -6,7 +6,7 @@ export function readClientMessage(payload: unknown): ClientToHost | null {
   if (payload.type === 'command' && 'command' in payload && typeof payload.command === 'object' && payload.command !== null) {
     return payload as ClientToHost;
   }
-  if (payload.type === 'input' && 'inputs' in payload && Array.isArray(payload.inputs)) {
+  if (payload.type === 'input' && 'inputs' in payload && Array.isArray(payload.inputs) && 'seq' in payload && typeof payload.seq === 'number') {
     return payload as ClientToHost;
   }
   return null;
