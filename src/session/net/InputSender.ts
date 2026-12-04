@@ -5,6 +5,7 @@ import type { RelayConnection } from '@/session/net/RelayConnection';
 import type { SeatPad } from '@/session/net/SeatPad';
 import type { SentInput } from '@/session/net/prediction/SentInput';
 import { createNeutralGamepad } from '@/engine/state/input/createNeutralGamepad';
+import { packPad } from '@/session/net/padPacking';
 
 // Outside a match, unchanged input is still resent this often, as a keep-alive for held buttons.
 const RESEND_SECONDS = 0.25;
@@ -28,13 +29,14 @@ export class InputSender {
       const pad = (!inMenu && devices.find(binding.deviceId)) || createNeutralGamepad(binding.seatId);
       inputs.push({ seatId: binding.seatId, pad });
     }
-    const json = JSON.stringify(inputs);
+    const packed = inputs.map(({ seatId, pad }) => ({ seatId, pad: packPad(pad) }));
+    const json = JSON.stringify(packed);
     this.sinceSent += seconds;
     const interval = session.phase === 'inGame' ? IN_GAME_SECONDS : RESEND_SECONDS;
     const due = json !== this.last || this.sinceSent >= interval;
     if (inputs.length > 0 && due) {
       this.seq += 1;
-      this.relay.send({ type: 'toHost', payload: { type: 'input', seq: this.seq, inputs } });
+      this.relay.send({ type: 'toHost', payload: { type: 'input', seq: this.seq, inputs: packed } });
       this.last = json;
       this.sinceSent = 0;
     }

@@ -9,8 +9,13 @@ export function applySnapshot(state: EngineState, snapshot: StateSnapshot): void
     return;
   }
   const removed = new Set(snapshot.removed);
-  const changed = new Map(snapshot.entities.map(e => [e.id, e]));
-  const kept = state.entities.filter(e => !removed.has(e.id)).map(e => changed.get(e.id) ?? e);
-  const known = new Set(kept.map(e => e.id));
-  state.entities = [...kept, ...snapshot.entities.filter(e => !known.has(e.id))];
+  const patches = new Map(snapshot.patches.map(p => [p.id, p]));
+  const kept = state.entities.filter(e => !removed.has(e.id)).map(entity => {
+    const patch = patches.get(entity.id);
+    if (!patch) return entity;
+    const patched: Record<string, unknown> = { ...entity, ...patch.set };
+    for (const key of patch.unset ?? []) delete patched[key];
+    return patched as typeof entity;
+  });
+  state.entities = [...kept, ...snapshot.entities];
 }

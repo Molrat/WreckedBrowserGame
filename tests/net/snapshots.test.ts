@@ -15,7 +15,8 @@ describe('snapshots', () => {
     host.entities.push({ id: 'c', name: 'new' });
     const delta = encoder.encode(host, []);
     expect(delta.keyframe).toBe(false);
-    expect(delta.entities.map(e => e.id)).toEqual(['b', 'c']);
+    expect(delta.entities.map(e => e.id)).toEqual(['c']);
+    expect(delta.patches).toEqual([{ id: 'b', set: { name: 'moved' } }]);
     expect(delta.removed).toEqual(['a']);
     applySnapshot(client, delta);
     expect(client.entities).toEqual(host.entities);
@@ -28,5 +29,29 @@ describe('snapshots', () => {
     expect(Object.keys(snapshot.fields)).not.toContain('camera');
     expect(Object.keys(snapshot.fields)).not.toContain('input');
     expect(snapshot.entities[0]).not.toHaveProperty('currentGamepad');
+  });
+
+  it('sends only the fields of an entity that changed, and rounds numbers', () => {
+    const host = createEngineState();
+    host.entities.push({ id: 'car', name: 'cyan', shape: [1, 2, 3], position: { x: 1.123456789, y: 0 } } as never);
+    const encoder = new SnapshotEncoder();
+    const client = createEngineState();
+    applySnapshot(client, encoder.encode(host, []));
+    expect((client.entities[0] as never as { position: { x: number } }).position.x).toBe(1.1235);
+    (host.entities[0] as never as { position: { x: number } }).position.x = 2.00001;
+    delete (host.entities[0] as never as { name?: string }).name;
+    const delta = encoder.encode(host, []);
+    expect(delta.patches).toEqual([{ id: 'car', set: { position: { x: 2, y: 0 } }, unset: ['name'] }]);
+    applySnapshot(client, delta);
+    expect(client.entities[0]).toEqual({ id: 'car', shape: [1, 2, 3], position: { x: 2, y: 0 } });
+  });
+
+  it('sends a non-entity field only when it changed', () => {
+    const host = createEngineState();
+    const encoder = new SnapshotEncoder();
+    encoder.encode(host, []);
+    expect(encoder.encode(host, []).fields).toEqual({});
+    host.time.total = 5;
+    expect(encoder.encode(host, []).fields).toEqual({ time: { total: 5 } });
   });
 });

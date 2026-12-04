@@ -26,14 +26,24 @@ All messages are JSON over one WebSocket per page. Types: [src/protocol/relay/](
 | Client → host (`ClientToHost`) | Host does |
 |--------------------------------|-----------|
 | `command { command }` | Applies the `SessionCommand` if `isCommandAllowed`: a client may join as itself and ready, leave, disconnect or reconnect **its own** seats; nothing else |
-| `input { seq, inputs: SeatPad[] }` | Stores each pad for that client's own seats; `SessionSeatRouter` feeds them to the game, and remembers `seq` as that client's input ack. During a match sent every simulation step (60 per second at most); otherwise when it changes and at least every 0.25 s |
+| `input { seq, inputs: PackedSeatPad[] }` | Unpacks each pad (`padPacking.ts`: `[buttons bitmask, left x, left y, right x, right y, L2, R2]`, about 15 characters instead of 400; anything else is dropped) and stores it for that client's own seats; `SessionSeatRouter` feeds them to the game, and remembers `seq` as that client's input ack. During a match sent every simulation step (60 per second at most); otherwise when it changes and at least every 0.25 s |
 
 | Host → client (`HostToClient`) | Client does |
 |--------------------------------|-------------|
 | `session { session }` | Replaces its copy of the session state (seats, phase, settings). Sent with a snapshot when it changed since the last one |
 | `snapshot { snapshot, inputAcks }` | `applySnapshot` into its copy of the game state, then hands `events` to the game's sounds and effects. `inputAcks`: per client, the last input `seq` the host had when it took the snapshot (for prediction). 20 per second |
 
-A `StateSnapshot` holds every non-entity field of the simulation state, the entities that changed since the previous snapshot, the ids of removed entities, and the game's events since then. A joining client gets a keyframe (all entities) first. Never sent: the local fields (`input`, `camera`, `aspectRatio`), `seatInputs`, and the entity fields `currentGamepad` and `previousGamepad` (`restoreUnsyncedFields` puts neutral ones back when a client's copy must be stepped).
+A `StateSnapshot` carries only what changed since the previous one, down to single fields:
+
+- `fields`: the non-entity simulation fields that changed (a keyframe: all of them).
+- `entities`: entities the client doesn't have yet, whole.
+- `patches`: for known entities, the top-level fields that changed (`set`) and any it lost (`unset`).
+- `removed`: ids of entities that are gone.
+- `events`: the game's events since the previous snapshot.
+
+Numbers are rounded to 4 decimals (0.1 mm, 0.0001 rad). That shortens messages, and stops a value that only wobbles in its last digits from counting as a change. A joining client gets a keyframe first.
+
+Measured during a 3-player Void Racer race: snapshots average 1.2 KB (9.4 KB before field-level deltas and rounding), so about 22 KB/s per client before compression. Input averages 143 bytes per message (457 before packing). Never sent: the local fields (`input`, `camera`, `aspectRatio`), `seatInputs`, and the entity fields `currentGamepad` and `previousGamepad` (`restoreUnsyncedFields` puts neutral ones back when a client's copy must be stepped).
 
 ## Reconnecting
 
