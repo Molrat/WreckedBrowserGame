@@ -6,6 +6,7 @@ import { HostNetwork } from '@/session/net/HostNetwork';
 import { announceRoom } from '@/session/net/announceRoom';
 import { isRoomCreated, isRoomJoined } from '@/session/net/relayMessageGuards';
 import { createNeutralGamepad } from '@/engine/state/input/createNeutralGamepad';
+import { packPad } from '@/session/net/padPacking';
 import type { HostToClient } from '@/session/net/HostToClient';
 import type { RoomInfo } from '@/protocol/relay/RoomInfo';
 import { FakeGame, fakeDefinition } from '../helpers/FakeGame';
@@ -53,7 +54,7 @@ describe('online play through the relay', () => {
     expect(host.session.seats[0].name).toBe('Clara');
     expect(host.session.settings.mode).toBe('a');
     const pad = { ...createNeutralGamepad('x'), cross: true };
-    clientLink.send({ type: 'toHost', payload: { type: 'input', seq: 1, inputs: [{ seatId: 'c1-1', pad }, { seatId: 'someone-else', pad }] } });
+    clientLink.send({ type: 'toHost', payload: { type: 'input', seq: 1, inputs: [{ seatId: 'c1-1', pad: packPad(pad) }, { seatId: 'someone-else', pad: packPad(pad) }] } });
     await until(() => remote.get('c1-1') !== undefined);
     expect(remote.get('c1-1')?.cross).toBe(true);
     expect(remote.get('someone-else')).toBeUndefined();

@@ -9,6 +9,7 @@ import type { RemoteInputStore } from '@/session/input/RemoteInputStore';
 import { SnapshotEncoder } from '@/session/net/SnapshotEncoder';
 import { readClientMessage } from '@/session/net/readClientMessage';
 import { isCommandAllowed } from '@/session/net/isCommandAllowed';
+import { unpackPad } from '@/session/net/padPacking';
 
 export const SNAPSHOT_SECONDS = 1 / 20;
 
@@ -70,7 +71,9 @@ export class HostNetwork<S extends EngineState, E extends AnyEvent> {
     } else if (message?.type === 'input') {
       this.inputAcks[clientId] = Math.max(this.inputAcks[clientId] ?? 0, message.seq);
       for (const { seatId, pad } of message.inputs) {
-        if (this.host.session.seats.some(s => s.seatId === seatId && s.clientId === clientId)) this.remote.set(seatId, pad);
+        const own = this.host.session.seats.some(s => s.seatId === seatId && s.clientId === clientId);
+        const unpacked = own ? unpackPad(seatId, pad) : null;
+        if (unpacked) this.remote.set(seatId, unpacked);
       }
     }
   }

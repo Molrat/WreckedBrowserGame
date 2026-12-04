@@ -49,4 +49,11 @@ describe('restoreUnsyncedFields', () => {
     expect(car.previousGamepad).toMatchObject({ cross: false });
     expect(rock.currentGamepad).toBeUndefined();
   });
+
+  it('also restores dead entities, which a game may bring back in the middle of a step', () => {
+    const state = createEngineState();
+    state.deadEntities = [{ id: 'wreck', seatId: 's1' }] as typeof state.deadEntities;
+    restoreUnsyncedFields(state);
+    expect((state.deadEntities[0] as Record<string, unknown>).previousGamepad).toMatchObject({ triangle: false });
+  });
 });
