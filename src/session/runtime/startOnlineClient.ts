@@ -14,6 +14,7 @@ import { isRoomJoined } from '@/session/net/relayMessageGuards';
 import { SessionSounds } from '@/session/ui/SessionSounds';
 import { sessionScreens } from '@/session/ui/sessionScreens';
 import { RemoteClientLoop } from '@/session/runtime/RemoteClientLoop';
+import { promoteToHost } from '@/session/runtime/promoteToHost';
 
 // Joins someone's online game by room code. Rejects if the room doesn't exist.
 export async function startOnlineClient<S extends EngineState, E extends AnyEvent>(
@@ -26,7 +27,8 @@ export async function startOnlineClient<S extends EngineState, E extends AnyEven
   // No await from here on: the host's first messages follow 'roomJoined' immediately.
   const game = definition.create({ cameraDraw: options.cameraDraw, screenDraw: options.screenDraw });
   const session = createSessionState(definition.settings);
-  const loop = new RemoteClientLoop({
+  let active: { stop(): void } | null = null;   // the client loop, or the host loop after a migration
+  const loop: RemoteClientLoop<S, E> = new RemoteClientLoop<S, E>({
     definition, game, session, relay,
     state: game.createState(session.settings),
     client: new LocalClient(),
@@ -38,8 +40,17 @@ export async function startOnlineClient<S extends EngineState, E extends AnyEven
     sounds: new SessionSounds(),
     roomCode: code,
     exitToHome: message => options.exitToHome(message),
+    // The host left. If the relay chose this client, it becomes the host; otherwise the new host's snapshots follow.
+    onHostChanged: (hostClientId, previousHostClientId) => {
+      if (hostClientId !== online.clientId) return;
+      loop.handOver();
+      const hostLoop = promoteToHost(loop.parts, previousHostClientId, options);
+      active = hostLoop;
+      hostLoop.start();
+    },
   });
+  active = loop;
   relay.onClose(() => options.exitToHome('Lost the connection to the game server.'));
   loop.start();
-  return { stop: () => loop.stop() };
+  return { stop: () => active?.stop() };
 }

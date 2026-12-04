@@ -68,13 +68,15 @@ export class RoundResultsSystem implements ISystem {
     for (const player of state.entities.filter(isPlayer)) {
       if (justPressed(player.currentGamepad, player.previousGamepad, 'triangle')) player.ready = true;
     }
-    if (everyoneReady(state)) state.ui.openMenu = null;   // next round
+    const players = state.entities.filter(isPlayer);
+    if (allConnected(state, players, p => p.ready)) state.ui.openMenu = null;   // next round
   }
 }
 ```
 
 - Switching screens = setting `state.ui.openMenu` (or your own phase field). Report it to the session through `getPhase`: `'betweenRounds'` lets waiting players in, `'finished'` ends the match.
 - With `joinPolicy: 'immediate'` the session calls `addSeat` in **any** phase, your results screen included. Make sure a ship added there can't block the match from finishing (in Hex Guard the newcomer simply has to press △/Y too).
+- Wait for players with `allConnected` (`engine/utils/`), never `players.every(...)`: a player whose controller or connection is gone must not hold up the rest.
 - Gameplay systems are paused with `runWhen(isPlaying, ...)`.
 - Players read their buttons from their `Controllable` (`currentGamepad` / `previousGamepad`). Before a match there are no players: that's the session's lobby.
 - Keep "what happened last step" in state, never in a private field of a system (Void Racer's `MenuTransitionSystem` sets `ui.menuJustClosed`), so a copied state behaves the same.

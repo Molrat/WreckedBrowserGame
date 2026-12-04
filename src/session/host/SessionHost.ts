@@ -13,6 +13,7 @@ import { admitWaitingSeats } from '@/session/host/admitWaitingSeats';
 import { resetSeatsForLobby } from '@/session/host/resetSeatsForLobby';
 import { GameSeatSync } from '@/session/host/GameSeatSync';
 import { LOCAL_HOST_OPTIONS, type SessionHostOptions } from '@/session/host/SessionHostOptions';
+import type { AdoptedGame } from '@/session/host/AdoptedGame';
 
 // The session's authority: owns the session state and the game state, applies commands, and moves
 // the session between lobby, countdown and match.
@@ -26,14 +27,16 @@ export class SessionHost<S extends EngineState, E extends AnyEvent> {
     private readonly definition: GameDefinition<S, E>,
     private readonly game: GameInstance<S, E>,
     private readonly options: SessionHostOptions = LOCAL_HOST_OPTIONS,
+    adopted?: AdoptedGame<S>,
   ) {
-    this.session = createSessionState(definition.settings);
+    this.session = adopted?.session ?? createSessionState(definition.settings);
     this.rules = {
       maxPlayers: definition.maxPlayers, joinPolicy: definition.joinPolicy,
       settings: definition.settings, colorCount: definition.seatColors.length,
     };
     this.seats = new GameSeatSync(game);
-    this.gameState = game.createState(this.session.settings);
+    this.gameState = adopted?.state ?? game.createState(this.session.settings);
+    if (adopted && this.session.phase === 'inGame') this.seats.adopt(this.session);
   }
 
   get state(): S { return this.gameState; }

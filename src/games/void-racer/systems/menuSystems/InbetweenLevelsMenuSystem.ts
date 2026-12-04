@@ -2,6 +2,7 @@ import type { GameState } from '@/games/void-racer/state/GameState';
 import type { ISystem } from '@/games/void-racer/systems/ISystem';
 import type { EventBus } from '@/games/void-racer/events/EventBus';
 import { justPressed } from '@/engine/state/input/gamepadButtons';
+import { allConnected } from '@/engine/utils/allConnected';
 import { isPlayer } from '@/games/void-racer/queries/Player/isPlayer';
 import { isPlatform } from '@/games/void-racer/queries/Platform/isPlatform';
 import { generateInitialPlatforms } from '@/games/void-racer/systems/platformSystems/PlatformChainGenerator';
@@ -23,7 +24,7 @@ export class InbetweenLevelsMenuSystem implements ISystem {
       }
     }
 
-    const allPlayersReady = players.length > 0 && players.every(p => p.readyForNextRound);
+    const allPlayersReady = allConnected(state, players, p => p.readyForNextRound);
 
     if (!allPlayersReady) return;
 

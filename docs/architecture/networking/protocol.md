@@ -19,7 +19,7 @@ All messages are JSON over one WebSocket per page. Types: [src/protocol/relay/](
 | `roomCreated { code }` / `roomJoined { code, hostClientId }` / `roomError { reason }` | Answers to create and join |
 | `peerJoined { clientId, name }` / `peerLeft { clientId }` | Host: a client came or went |
 | `fromClient { clientId, payload }` / `fromHost { payload }` | A payload passed along. The relay sets `clientId`, so a client can't pretend to be another |
-| `roomClosed` | Client: the host left |
+| `hostChanged { hostClientId, previousHostClientId }` | Clients: the host left and `hostClientId` took over (see [host-migration.md](host-migration.md)). A host alone in its room just closes it |
 
 ## Payloads
 
@@ -30,10 +30,10 @@ All messages are JSON over one WebSocket per page. Types: [src/protocol/relay/](
 
 | Host → client (`HostToClient`) | Client does |
 |--------------------------------|-------------|
-| `session { session }` | Replaces its copy of the session state (seats, phase, settings). Sent whenever it changes |
+| `session { session }` | Replaces its copy of the session state (seats, phase, settings). Sent with a snapshot when it changed since the last one |
 | `snapshot { snapshot }` | `applySnapshot` into its copy of the game state, then hands `events` to the game's sounds and effects. 20 per second |
 
-A `StateSnapshot` holds every non-entity field of the simulation state, the entities that changed since the previous snapshot, the ids of removed entities, and the game's events since then. A joining client gets a keyframe (all entities) first. Never sent: the local fields (`input`, `camera`, `aspectRatio`), `seatInputs`, and entity fields only the simulation needs (`currentGamepad`, `previousGamepad`, `forces`, `impulses`).
+A `StateSnapshot` holds every non-entity field of the simulation state, the entities that changed since the previous snapshot, the ids of removed entities, and the game's events since then. A joining client gets a keyframe (all entities) first. Never sent: the local fields (`input`, `camera`, `aspectRatio`), `seatInputs`, and the entity fields `currentGamepad` and `previousGamepad` (`restoreUnsyncedFields` puts neutral ones back when a client's copy must be stepped).
 
 ## Reconnecting
 
