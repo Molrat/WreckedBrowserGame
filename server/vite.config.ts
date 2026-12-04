@@ -11,4 +11,11 @@ export default defineConfig({
     rollupOptions: { output: { entryFileNames: 'relay.mjs' } },
   },
   ssr: { noExternal: true },
+  // ws loads the optional native add-ons 'bufferutil' and 'utf-8-validate' inside try/catch. Bundled, a missing
+  // add-on becomes an empty module instead of an error, and the first message over 32 bytes crashes the relay.
+  // These switches make ws use its own JavaScript versions.
+  define: {
+    'process.env.WS_NO_BUFFER_UTIL': '"1"',
+    'process.env.WS_NO_UTF_8_VALIDATE': '"1"',
+  },
 });

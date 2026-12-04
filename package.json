@@ -11,7 +11,7 @@
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",
-    "relay:build": "vite build --config server/vite.config.ts",
+    "relay:build": "vite build --config server/vite.config.ts && node scripts/check-relay-bundle.mjs",
     "relay:start": "node server/dist/relay.mjs",
     "relay": "npm run relay:build && npm run relay:start"
   },
