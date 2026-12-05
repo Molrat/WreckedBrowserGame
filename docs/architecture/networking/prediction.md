@@ -12,7 +12,7 @@ Code: [src/session/net/prediction/](../../../src/session/net/prediction/). It ru
    - It keeps a copy of the game and the input of every step it predicted.
    - When a snapshot arrives, it restarts the copy from the host's state (`structuredClone`, `restoreUnsyncedFields`) and replays the steps whose input the host hadn't seen yet: about one round trip of steps.
    - Each frame it steps the copy with this frame's input, using `game.simulation`, the same code the host runs. The copy's events are thrown away; sounds and effects still come from the host.
-4. **Showing** (`ClientPrediction.show`, `showPredictedEntities`): for one frame, the entities of this page's own seats are swapped for their predicted versions. They're drawn between their last two predicted steps, as the host draws its own entities. Then the host's entities are put back.
+4. **Showing** (`ClientPrediction.show`, `showPredictedEntities`): for one frame, the entities of this page's own seats, and everything mounted on them (a car's wheels and weapons), are swapped for their predicted versions. They're drawn between their last two predicted steps, as the host draws its own entities. Then the host's entities are put back.
 5. **Smoothing** (`CorrectionSmoother`): a snapshot that disagrees with the prediction, for example after a collision with another player, would make your car jump. Instead the difference fades out over about 0.1 s. Corrections over 4 m (a respawn, a new round) show at once.
 
 ## Limits

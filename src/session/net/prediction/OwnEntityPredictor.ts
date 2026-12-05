@@ -8,6 +8,7 @@ import { capturePoses } from '@/engine/deviceOutput/graphics/interpolation/captu
 import { FixedStepAccumulator } from '@/engine/core/FixedStepAccumulator';
 import { restoreUnsyncedFields } from '@/session/net/restoreUnsyncedFields';
 import { setSeatPads } from '@/session/net/prediction/setSeatPads';
+import { isMountable } from '@/engine/queries/Mountable/isMountable';
 
 // At most this many unconfirmed steps are replayed (2 s): beyond that the connection is too slow to predict.
 const MAX_HISTORY = 120;
@@ -52,12 +53,23 @@ export class OwnEntityPredictor<S extends EngineState, E extends AnyEvent> {
     this.history = [];
   }
 
-  // The predicted versions of the entities these seats control.
+  // The predicted versions of the entities these seats control, and of everything mounted on them (a car's
+  // wheels and weapons), so the parts move with the predicted body instead of trailing at the host's pose.
   entitiesOf(seatIds: ReadonlySet<string>): Map<string, Identifiable> {
+    const entities = this.predicted?.entities ?? [];
     const own = new Map<string, Identifiable>();
-    for (const entity of this.predicted?.entities ?? []) {
+    for (const entity of entities) {
       const seatId = (entity as { seatId?: unknown }).seatId;
       if (typeof seatId === 'string' && seatIds.has(seatId)) own.set(entity.id, entity);
+    }
+    let added = own.size > 0;
+    while (added) {   // parts can be mounted on parts
+      added = false;
+      for (const entity of entities) {
+        if (own.has(entity.id) || !isMountable(entity) || entity.mountedOnId === null || !own.has(entity.mountedOnId)) continue;
+        own.set(entity.id, entity);
+        added = true;
+      }
     }
     return own;
   }
