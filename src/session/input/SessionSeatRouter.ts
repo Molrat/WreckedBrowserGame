@@ -23,9 +23,12 @@ export class SessionSeatRouter implements ISeatInputRouter {
   // After a pause, buttons still held from the menu must not count as new presses in the game.
   swallowHeldButtons(): void {
     this.swallowHeld = true;
+    this.remote.skipQueued();
   }
 
+  // Once before every simulation step.
   route(state: EngineState): void {
+    this.remote.nextStep();
     for (const seat of this.session.seats.filter(isPlayingSeat)) {
       const pad = this.padFor(seat.seatId);
       const input = state.seatInputs.find(s => s.seatId === seat.seatId);

@@ -28,7 +28,7 @@ export class RemoteClientLoop<S extends EngineState, E extends AnyEvent> {
 
   constructor(readonly parts: RemoteClientParts<S, E>) {
     this.inputs = new InputSender(parts.relay);
-    this.prediction = new ClientPrediction(parts.game.simulation, parts.session, parts.clientState);
+    this.prediction = new ClientPrediction(parts.game.simulation, parts.session, parts.clientState, parts.definition.otherSeatPrediction);
     this.unsubscribe = parts.relay.onMessage(message => {
       if (message.type === 'fromHost') this.inbox.push(message.payload as HostToClient);
       if (message.type === 'hostChanged') parts.onHostChanged(message.hostClientId, message.previousHostClientId);
@@ -66,9 +66,9 @@ export class RemoteClientLoop<S extends EngineState, E extends AnyEvent> {
     this.lastTime = now;
     devices.poll();
     this.parts.client.update(this.context, seconds);
-    const input = this.inputs.update(this.parts.session, this.parts.clientState, devices, seconds);
+    const steps = this.inputs.update(this.parts.session, this.parts.clientState, devices, seconds);
     const events = this.readInbox(now);
-    this.prediction.onFrame(seconds, input);
+    this.prediction.onFrame(seconds, steps, this.inputs.alpha);
     for (const injector of this.parts.viewInjectors) injector.injectInputIntoState(state);
     const alpha = Math.min(1, (now - this.snapshotAt) / 1000 / SNAPSHOT_SECONDS);
     const shown = this.prediction.show(state, this.poses);
@@ -92,7 +92,7 @@ export class RemoteClientLoop<S extends EngineState, E extends AnyEvent> {
       // The host's events are the game's own event type; they only travel as plain data.
       events.push(...(message.snapshot.events as E[]));
       this.snapshotAt = now;
-      this.prediction.onSnapshot(this.parts.state, message.inputAcks);
+      this.prediction.onSnapshot(this.parts.state, message.inputAcks, message.seats ?? []);
     }
     return events;
   }
