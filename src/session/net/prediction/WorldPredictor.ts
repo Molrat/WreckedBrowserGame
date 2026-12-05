@@ -16,7 +16,7 @@ const MAX_HISTORY = 120;
 const STEP_SECONDS = new FixedStepAccumulator().stepSeconds;
 
 // Client-side prediction. Runs this client's own copy of the whole game ahead of the host's snapshots: its own
-// seats on its own input, every other seat on the input the host last used for it. Every snapshot restarts
+// seats on its own input, every other seat on what the snapshot's seats say. Every snapshot restarts
 // the copy from the host's state and replays the steps whose input the host hadn't used yet.
 export class WorldPredictor<S extends EngineState, E extends AnyEvent> {
   private history: SentInput[] = [];

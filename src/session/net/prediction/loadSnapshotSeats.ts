@@ -3,8 +3,8 @@ import type { SnapshotSeat } from '@/session/net/SnapshotSeat';
 import { createNeutralGamepad } from '@/engine/state/input/createNeutralGamepad';
 import { unpackPad } from '@/session/net/padPacking';
 
-// Gives a predicted copy every seat's input as the host last used it. Steps that follow keep using it
-// (own seats get this client's input on top, step by step), so other players keep driving as they were.
+// Gives a predicted copy every seat's input for the steps that follow (see otherSeatInputs for what other
+// players' seats get). Own seats get this client's input on top, step by step.
 export function loadSnapshotSeats(state: EngineState, seats: SnapshotSeat[]): void {
   state.seatInputs = seats.map(({ seatId, pad, connected }) => {
     const current = unpackPad(seatId, pad) ?? createNeutralGamepad(seatId);

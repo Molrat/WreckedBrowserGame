@@ -6,7 +6,8 @@ import type { SentInput } from '@/session/net/prediction/SentInput';
 import type { SnapshotSeat } from '@/session/net/SnapshotSeat';
 import { Simulation } from '@/engine/core/Simulation';
 import { createNeutralGamepad } from '@/engine/state/input/createNeutralGamepad';
-import { packPad } from '@/session/net/padPacking';
+import { packPad, unpackPad } from '@/session/net/padPacking';
+import { otherSeatInputs } from '@/session/net/prediction/otherSeatInputs';
 import { WorldPredictor } from '@/session/net/prediction/WorldPredictor';
 import { CorrectionSmoother } from '@/session/net/prediction/CorrectionSmoother';
 import { createEngineState } from '../helpers/createEngineState';
@@ -74,6 +75,22 @@ describe('WorldPredictor', () => {
     predictor.rebase(host, 0, [seat('them-1', true)]);
     predictor.advance([held(1)]);
     expect((host.entities as unknown as Car[]).map(c => c.x)).toEqual([0, 0]);
+  });
+});
+
+describe('otherSeatInputs', () => {
+  const seats = [seat('me-1', true), seat('them-1', true)];
+  const crossOf = (list: SnapshotSeat[], seatId: string) => unpackPad(seatId, list.find(s => s.seatId === seatId)!.pad)!.cross;
+
+  it('keeps every seat\'s input when the game repeats input', () => {
+    expect(otherSeatInputs(seats, new Set(['me-1']), 'repeatInput')).toBe(seats);
+  });
+
+  it('lets go of other players\' controls when the game asks for neutral input, but keeps its own seats', () => {
+    const result = otherSeatInputs(seats, new Set(['me-1']), 'neutralInput');
+    expect(crossOf(result, 'me-1')).toBe(true);
+    expect(crossOf(result, 'them-1')).toBe(false);
+    expect(result.find(s => s.seatId === 'them-1')?.connected).toBe(true);
   });
 });
 

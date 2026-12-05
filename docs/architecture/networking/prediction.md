@@ -14,7 +14,10 @@ Code: [src/session/net/prediction/](../../../src/session/net/prediction/) and [R
 4. **Predicting** (`WorldPredictor`):
    - It keeps a copy of the game and the input of every step this client took that the host hasn't used yet.
    - When a snapshot arrives, it restarts the copy from the host's state (`structuredClone`, `restoreUnsyncedFields`), gives every seat the input from `seats`, and replays the steps after the ack: about one round trip of steps.
-   - Each step after that, own seats get this client's input and every other seat keeps the input it had in the snapshot. Most of the time a driver holds the same throttle and steering for longer than a snapshot interval, so other cars keep driving as they were instead of coasting.
+   - Each step after that, own seats get this client's input. Other seats get what the game chose in its `GameDefinition` (`otherSeatPrediction`):
+     - `'repeatInput'` (the default, used by both current games): the input they had in the snapshot. Most of the time a driver holds the same throttle and steering for longer than a snapshot interval, so other cars keep driving as they were instead of coasting.
+     - `'neutralInput'`: every control let go. For games where players mostly tap, so "still holding it" is usually the wrong guess. Own seats still start from the host's input, so a held button doesn't become a new press in the replay.
+     - Either way held buttons never count as new presses, so no extra shots or jumps are predicted.
    - It steps with `game.simulation`, the same code the host runs. The copy's events are thrown away; sounds and effects come from the host.
 5. **Showing** (`ClientPrediction.show`, `showPredictedEntities`): for one frame, every entity of the host's state is swapped for its predicted version, drawn between its last two predicted steps. Then the host's entities are put back.
    - Entities only the copy has (a shot it guessed) are not drawn: they appear when the host confirms them. Ids can't clash: the id counter lives in the simulation state, so the copy's new ids come after every id in the snapshot.
@@ -32,13 +35,14 @@ Code: [src/session/net/prediction/](../../../src/session/net/prediction/) and [R
 
 ## Measured
 
-[tests/net/predictionUnderLag.test.ts](../../../tests/net/predictionUnderLag.test.ts) runs a Void Racer host and guest in Node, joined by a link with 40–60 ms delay each way that keeps messages in order, as TCP does. Both drive at full throttle (cars at 18–27 m/s), weaving with sharp flicks. For every frame the guest draws, it compares each car with where it really was at that moment of the race on the host. "Speed change" is how much a drawn car's speed changes from one frame to the next: lower is smoother.
+[tests/net/predictionUnderLag.test.ts](../../../tests/net/predictionUnderLag.test.ts) runs a Void Racer host and guest in Node, joined by a link with 40–60 ms delay each way that keeps messages in order, as TCP does. Both drive at full throttle (cars at 19–26 m/s), weaving with sharp flicks. For every frame the guest draws, it compares each car with where it really was at that moment of the race on the host. "Speed change" is how much a drawn car's speed changes from one frame to the next: lower is smoother. The level seed is fixed, so runs repeat exactly.
 
 60 Hz guest, 90th percentiles:
 
 | | Own car error | Other car error | Own car speed change | Other car speed change |
 |---|---|---|---|---|
-| Before: own car only, host uses the latest input | 0.31 m | 5.0 m | 2.5 m/s | 33 m/s |
-| Now | 0.01 m | 0.06 m | 0.6 m/s | 0.7 m/s |
+| Before: own car only, host uses the latest input | 0.37 m | 4.7 m | 4.5 m/s | 29 m/s |
+| Now, `'repeatInput'` | 0.02 m | 0.03 m | 0.6 m/s | 0.6 m/s |
+| Now, `'neutralInput'` | 0.14 m | 0.40 m | 1.0 m/s | 1.3 m/s |
 
-On a 144 Hz guest the numbers are about the same (other car speed change: 24 m/s before, 0.7 m/s now). Part of the smoothness gain comes from `FixedStepAccumulator.alpha`, which no longer clamps to 0 after a step that ran early, so drawn motion doesn't stall for a frame. That also helps the host's own drawing.
+On a 144 Hz guest the numbers are about the same (other car speed change: 20 m/s before, 0.6 m/s now). With `'neutralInput'` the other car is guessed worse while it steers, and the own car is off where the two bump; for a racing game that's why `'repeatInput'` is the default. Part of the smoothness gain comes from `FixedStepAccumulator.alpha`, which no longer clamps to 0 after a step that ran early, so drawn motion doesn't stall for a frame. That also helps the host's own drawing.

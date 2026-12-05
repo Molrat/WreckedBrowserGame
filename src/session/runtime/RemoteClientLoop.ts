@@ -28,7 +28,7 @@ export class RemoteClientLoop<S extends EngineState, E extends AnyEvent> {
 
   constructor(readonly parts: RemoteClientParts<S, E>) {
     this.inputs = new InputSender(parts.relay);
-    this.prediction = new ClientPrediction(parts.game.simulation, parts.session, parts.clientState);
+    this.prediction = new ClientPrediction(parts.game.simulation, parts.session, parts.clientState, parts.definition.otherSeatPrediction);
     this.unsubscribe = parts.relay.onMessage(message => {
       if (message.type === 'fromHost') this.inbox.push(message.payload as HostToClient);
       if (message.type === 'hostChanged') parts.onHostChanged(message.hostClientId, message.previousHostClientId);

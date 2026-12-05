@@ -7,10 +7,12 @@ import type { ClientState } from '@/session/state/ClientState';
 import type { SessionState } from '@/session/state/SessionState';
 import type { SentInput } from '@/session/net/prediction/SentInput';
 import type { SnapshotSeat } from '@/session/net/SnapshotSeat';
+import type { OtherSeatPrediction } from '@/session/contract/OtherSeatPrediction';
 import { capturePoses } from '@/engine/deviceOutput/graphics/interpolation/capturePoses';
 import { WorldPredictor } from '@/session/net/prediction/WorldPredictor';
 import { CorrectionSmoother } from '@/session/net/prediction/CorrectionSmoother';
 import { showPredictedEntities } from '@/session/net/prediction/showPredictedEntities';
+import { otherSeatInputs } from '@/session/net/prediction/otherSeatInputs';
 
 // A remote client's prediction, in the three moments its loop needs: a snapshot arrived, a frame passed,
 // and a frame is about to be drawn. Only runs during a match.
@@ -19,7 +21,12 @@ export class ClientPrediction<S extends EngineState, E extends AnyEvent> {
   private readonly smoother = new CorrectionSmoother();
   private alpha = 1;
 
-  constructor(simulation: Simulation<S, E>, private readonly session: SessionState, private readonly client: ClientState) {
+  constructor(
+    simulation: Simulation<S, E>,
+    private readonly session: SessionState,
+    private readonly client: ClientState,
+    private readonly others: OtherSeatPrediction = 'repeatInput',
+  ) {
     this.predictor = new WorldPredictor(simulation);
   }
 
@@ -29,7 +36,8 @@ export class ClientPrediction<S extends EngineState, E extends AnyEvent> {
     // No ack yet (a new match, or a new host after a migration): show the host's state until there is one.
     if (ack === undefined) return this.predictor.pause();
     const before = capturePoses([...this.shown().values()]);
-    this.predictor.rebase(state, ack, seats);
+    const own = new Set(this.client.bindings.map(b => b.seatId));
+    this.predictor.rebase(state, ack, otherSeatInputs(seats, own, this.others));
     this.smoother.clear();
     this.smoother.corrected(before, capturePoses([...this.shown().values()]));
   }

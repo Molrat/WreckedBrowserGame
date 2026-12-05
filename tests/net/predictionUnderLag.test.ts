@@ -10,6 +10,7 @@ import type { ClientState } from '@/session/state/ClientState';
 import type { LocalDevices } from '@/session/input/LocalDevices';
 import type { PoseSnapshot } from '@/engine/deviceOutput/graphics/interpolation/PoseSnapshot';
 import type { Identifiable } from '@/engine/state/components/Identifiable';
+import type { OtherSeatPrediction } from '@/session/contract/OtherSeatPrediction';
 import { Simulation } from '@/engine/core/Simulation';
 import { withSimulationContext } from '@/engine/core/withSimulationContext';
 import { FixedStepAccumulator } from '@/engine/core/FixedStepAccumulator';
@@ -36,7 +37,7 @@ const MEASURE_FROM_MS = 4000;
 const SEATS = ['host-1', 'guest-1'] as const;
 type Seat = typeof SEATS[number];
 type Point = { x: number; y: number };
-type Scenario = { oneWayMs: number; jitterMs: number; guestHz: number; seconds: number };
+type Scenario = { oneWayMs: number; jitterMs: number; guestHz: number; seconds: number; others: OtherSeatPrediction };
 
 function rng(seed: number): () => number {
   return () => {
@@ -83,7 +84,7 @@ const stats = (values: number[]) => ({ median: +percentile(values, 0.5).toFixed(
 function run(scenario: Scenario) {
   const random = rng(7);
   const simulation = new Simulation<GameState, GameEvent>(createSystems());
-  const host = StateInitializer.createInitialGameState(false);
+  const host = StateInitializer.createInitialGameState(false, 12345);
   withSimulationContext(host, () => SEATS.forEach((seatId, i) => addPlayerSeat(host, { seatId, name: seatId, colorIndex: i })));
   host.ui.openMenu = null;
 
@@ -107,7 +108,7 @@ function run(scenario: Scenario) {
   const devices = { find: () => guestPad } as unknown as LocalDevices;
   const relay = { send: (m: { payload: ClientToHost }) => toHost.send(now, m.payload) } as unknown as RelayConnection;
   const sender = new InputSender(relay);
-  const prediction = new ClientPrediction<GameState, GameEvent>(simulation, session, client);
+  const prediction = new ClientPrediction<GameState, GameEvent>(simulation, session, client, scenario.others);
   let guest: GameState | null = null;
   let snapshotPoses: PoseSnapshot = new Map();
   let snapshotAt = 0;
@@ -203,8 +204,8 @@ function run(scenario: Scenario) {
 
 describe('prediction under delay and jitter', () => {
   const scenarios: Scenario[] = [
-    { oneWayMs: 40, jitterMs: 20, guestHz: 60, seconds: 10 },
-    { oneWayMs: 40, jitterMs: 20, guestHz: 144, seconds: 10 },
+    { oneWayMs: 40, jitterMs: 20, guestHz: 60, seconds: 10, others: 'repeatInput' },
+    { oneWayMs: 40, jitterMs: 20, guestHz: 144, seconds: 10, others: 'repeatInput' },
   ];
   for (const scenario of scenarios) {
     it(`draws both cars close to where they are while racing (${scenario.guestHz} Hz guest)`, () => {
@@ -218,4 +219,13 @@ describe('prediction under delay and jitter', () => {
       expect(result.otherCar.speedChange.p90).toBeLessThan(2);
     });
   }
+
+  // Neutral input guesses other cars worse while they steer; the own car is only off where they bump into it.
+  it('still predicts the guest\'s own car when the game predicts other players on neutral input', () => {
+    const scenario: Scenario = { oneWayMs: 40, jitterMs: 20, guestHz: 60, seconds: 10, others: 'neutralInput' };
+    const result = run(scenario);
+    if (process.env.MEASURE) console.log(JSON.stringify({ scenario, ...result }));
+    expect(result.ownCar.error.median).toBeLessThan(0.05);
+    expect(result.otherCar.error.median).toBeLessThan(1);
+  });
 });
