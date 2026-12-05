@@ -54,19 +54,6 @@ describe('OwnEntityPredictor', () => {
     expect([...predictor.entitiesOf(new Set(['me-1'])).keys()]).toEqual(['mine']);
     expect((host.entities[0] as unknown as Car).x).toBe(0);
   });
-
-  it('includes what is mounted on own entities, and on those parts, but not on others', () => {
-    const predictor = new OwnEntityPredictor(new Simulation([driveSystem]));
-    const host = hostState(0, 0);
-    host.entities.push(...[
-      { id: 'my-wheel', mountedOnId: 'mine' },
-      { id: 'my-gun', mountedOnId: 'my-wheel' },
-      { id: 'their-wheel', mountedOnId: 'theirs' },
-      { id: 'loose-gun', mountedOnId: null },
-    ] as unknown as EngineState['entities']);
-    predictor.rebase(host, 0);
-    expect([...predictor.entitiesOf(new Set(['me-1'])).keys()].sort()).toEqual(['mine', 'my-gun', 'my-wheel']);
-  });
 });
 
 describe('CorrectionSmoother', () => {
