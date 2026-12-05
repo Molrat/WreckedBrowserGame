@@ -6,10 +6,13 @@ import type { HostToClient } from '@/session/net/HostToClient';
 import type { SessionHost } from '@/session/host/SessionHost';
 import type { RelayConnection } from '@/session/net/RelayConnection';
 import type { RemoteInputStore } from '@/session/input/RemoteInputStore';
+import type { StateSnapshot } from '@/session/net/StateSnapshot';
+import type { SnapshotSeat } from '@/session/net/SnapshotSeat';
+import type { SeatPad } from '@/session/net/SeatPad';
 import { SnapshotEncoder } from '@/session/net/SnapshotEncoder';
 import { readClientMessage } from '@/session/net/readClientMessage';
 import { isCommandAllowed } from '@/session/net/isCommandAllowed';
-import { unpackPad } from '@/session/net/padPacking';
+import { packPad, unpackPad } from '@/session/net/padPacking';
 
 export const SNAPSHOT_SECONDS = 1 / 20;
 
@@ -21,7 +24,6 @@ export class HostNetwork<S extends EngineState, E extends AnyEvent> {
   private sinceSnapshot = 0;
   private lastSession = '';
   private lastAnnouncement = '';
-  private readonly inputAcks: Record<string, number> = {};
 
   constructor(
     private readonly relay: RelayConnection,
@@ -38,7 +40,7 @@ export class HostNetwork<S extends EngineState, E extends AnyEvent> {
     this.sinceSnapshot += seconds;
     if (this.sinceSnapshot < SNAPSHOT_SECONDS) return;
     this.sinceSnapshot = 0;
-    this.toClients({ type: 'snapshot', snapshot: this.encoder.encode(this.host.state, this.events), inputAcks: this.inputAcks });
+    this.toClients(this.snapshotMessage(this.encoder.encode(this.host.state, this.events)));
     this.events = [];
     // The session goes out at the same rate: its timers (countdowns, lost seats) change every frame.
     const session = JSON.stringify(this.host.session);
@@ -53,9 +55,9 @@ export class HostNetwork<S extends EngineState, E extends AnyEvent> {
     if (message.type === 'peerJoined') {
       this.toClients({ type: 'session', session: this.host.session }, message.clientId);
       const keyframe = new SnapshotEncoder().encode(this.host.state, [], true);
-      this.toClients({ type: 'snapshot', snapshot: keyframe, inputAcks: this.inputAcks }, message.clientId);
+      this.toClients(this.snapshotMessage(keyframe), message.clientId);
     } else if (message.type === 'peerLeft') {
-      delete this.inputAcks[message.clientId];
+      this.remote.forget(message.clientId);
       for (const seat of this.host.session.seats.filter(s => s.clientId === message.clientId)) {
         this.host.apply({ type: 'disconnect', seatId: seat.seatId });
       }
@@ -69,13 +71,19 @@ export class HostNetwork<S extends EngineState, E extends AnyEvent> {
     if (message?.type === 'command' && isCommandAllowed(this.host.session, clientId, message.command)) {
       this.host.apply(message.command);
     } else if (message?.type === 'input') {
-      this.inputAcks[clientId] = Math.max(this.inputAcks[clientId] ?? 0, message.seq);
+      const pads: SeatPad[] = [];
       for (const { seatId, pad } of message.inputs) {
         const own = this.host.session.seats.some(s => s.seatId === seatId && s.clientId === clientId);
         const unpacked = own ? unpackPad(seatId, pad) : null;
-        if (unpacked) this.remote.set(seatId, unpacked);
+        if (unpacked) pads.push({ seatId, pad: unpacked });
       }
+      this.remote.push(clientId, message.seq, pads);
     }
+  }
+
+  private snapshotMessage(snapshot: StateSnapshot): HostToClient {
+    const seats: SnapshotSeat[] = this.host.state.seatInputs.map(s => ({ seatId: s.seatId, pad: packPad(s.current), connected: s.connected }));
+    return { type: 'snapshot', snapshot, inputAcks: this.remote.inputAcks, seats };
   }
 
   private toClients(message: HostToClient, clientId?: string): void {

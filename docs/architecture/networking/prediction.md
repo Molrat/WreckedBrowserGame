@@ -1,37 +1,44 @@
-# Own-entity prediction
+# Prediction
 
-Without prediction, a client's own car moves a full round trip after the controller does: input travels to the host, the host simulates, and the snapshot travels back. Prediction removes that delay for the entities a client's own seats control. Everything else is still drawn as the host sent it.
+Without prediction, a client sees the game a round trip late: its input travels to the host, the host simulates, and the snapshot travels back. Its own car answers the controller late, and other players' cars are shown where they were, not where they are.
 
-Code: [src/session/net/prediction/](../../../src/session/net/prediction/). It runs only during a match, and is the same for every game.
+A client therefore runs its own copy of the whole game, a little ahead of the host, and draws that. Every snapshot restarts the copy from the host's state. The prediction knows nothing about cars, wheels or weapons: whatever a game puts in its state is predicted, because it is all just the simulation running.
+
+Code: [src/session/net/prediction/](../../../src/session/net/prediction/) and [RemoteInputStore](../../../src/session/input/RemoteInputStore.ts). It runs only during a match, and is the same for every game.
 
 ## How it works
 
-1. **Numbered input.** During a match `InputSender` sends this page's pads every simulation step, each message with a rising `seq`.
-2. **Acks.** The host remembers each client's last `seq`. Every snapshot carries `inputAcks`: what the host had seen when it took it.
-3. **Predicting** (`OwnEntityPredictor`):
-   - It keeps a copy of the game and the input of every step it predicted.
-   - When a snapshot arrives, it restarts the copy from the host's state (`structuredClone`, `restoreUnsyncedFields`) and replays the steps whose input the host hadn't seen yet: about one round trip of steps.
-   - Each frame it steps the copy with this frame's input, using `game.simulation`, the same code the host runs. The copy's events are thrown away; sounds and effects still come from the host.
-4. **Showing** (`ClientPrediction.show`, `showPredictedEntities`): for one frame, the entities of this page's own seats are swapped for their predicted versions. They're drawn between their last two predicted steps, as the host draws its own entities. Then the host's entities are put back.
-5. **Smoothing** (`CorrectionSmoother`): a snapshot that disagrees with the prediction, for example after a collision with another player, would make your car jump. Instead the difference fades out over about 0.1 s. Corrections over 4 m (a respawn, a new round) show at once.
+1. **One input per step.** During a match the client's `InputSender` keeps the simulation's step clock and sends one input per step, each with a rising `seq`. At 144 Hz that is still 60 inputs a second; a frame that takes two steps sends two.
+2. **The host uses one input per step too.** `RemoteInputStore` queues each client's inputs. Before every host step (`SessionSeatRouter.route`) each client's next input comes into use. With nothing new, the last one is used again; with more than 4 waiting (the host fell behind a burst), one is skipped per step to catch up. So an input lands on as many steps on the host as on the client, and the client's replay ends where its copy already was.
+3. **Snapshots carry what the client needs to restart.** `inputAcks`: per client, the `seq` of the input in use when the snapshot was taken. `seats`: every seat's input in use, packed (about 15 characters each).
+4. **Predicting** (`WorldPredictor`):
+   - It keeps a copy of the game and the input of every step this client took that the host hasn't used yet.
+   - When a snapshot arrives, it restarts the copy from the host's state (`structuredClone`, `restoreUnsyncedFields`), gives every seat the input from `seats`, and replays the steps after the ack: about one round trip of steps.
+   - Each step after that, own seats get this client's input and every other seat keeps the input it had in the snapshot. Most of the time a driver holds the same throttle and steering for longer than a snapshot interval, so other cars keep driving as they were instead of coasting.
+   - It steps with `game.simulation`, the same code the host runs. The copy's events are thrown away; sounds and effects come from the host.
+5. **Showing** (`ClientPrediction.show`, `showPredictedEntities`): for one frame, every entity of the host's state is swapped for its predicted version, drawn between its last two predicted steps. Then the host's entities are put back.
+   - Entities only the copy has (a shot it guessed) are not drawn: they appear when the host confirms them. Ids can't clash: the id counter lives in the simulation state, so the copy's new ids come after every id in the snapshot.
+   - Entities only the host's state has (the copy guessed one was gone) are drawn as the host sent them.
+   - Fields outside the entities (round timers, scores) come from the host.
+6. **Smoothing** (`CorrectionSmoother`): when a snapshot disagrees with the prediction (another player steered, a collision) every entity's difference fades out over about 0.1 s instead of jumping. Corrections over 4 m (a respawn, a new round) show at once.
 
 ## Limits
 
-- **Other entities run on neutral input in the copy.** A bump with another player is only right once the host's snapshot arrives, and the smoothing hides that correction.
-- **No ack, no prediction.** Before the host has acknowledged anything (a new match, or a new host after a migration), the client shows the host's state.
+- **Other players' changes of input arrive late.** When an opponent steers, the copy keeps them on their old input until the next snapshot says otherwise, and the smoothing hides the correction. A sudden swerve shows as a short glide.
+- **Things the host creates appear a round trip late,** your own shots included.
+- **No ack, no prediction.** Before the host has used any of a client's input (a new match, or a new host after a migration), the client shows the host's state. Its steps are kept, so the first snapshot with an ack replays them all.
 - **Replay is capped at 2 s of steps.** On a slower connection the prediction stops trying to catch up.
-- **The cost is one extra simulation step per frame, plus a state copy and about one round trip of steps per snapshot.** That's cheap for the current games. A game with a heavy simulation would want a cheaper copy than `structuredClone`.
+- **The cost is one simulation step per step taken, plus a state copy and about one round trip of steps per snapshot.** That's cheap for the current games. A game with a heavy simulation would want a cheaper copy than `structuredClone`.
 
 ## Measured
 
-- **Setup:** headless Chrome, both pages 60 ms from the relay each way (about 240 ms round trip), a guest driving with steady input.
-- **Replay length:** about 17 steps per snapshot.
-- **Corrections:** half of them under 1 cm; 90% under 0.4 m.
-- **Smoothness:** the change in the drawn car's speed from one frame to the next.
+[tests/net/predictionUnderLag.test.ts](../../../tests/net/predictionUnderLag.test.ts) runs a Void Racer host and guest in Node, joined by a link with 40–60 ms delay each way that keeps messages in order, as TCP does. Both drive at full throttle (cars at 18–27 m/s), weaving with sharp flicks. For every frame the guest draws, it compares each car with where it really was at that moment of the race on the host. "Speed change" is how much a drawn car's speed changes from one frame to the next: lower is smoother.
 
-  | | Median | 90th percentile |
-  |---|---|---|
-  | Smoothing and interpolation off | 4.8 m/s | 29 m/s |
-  | Both on | 3.6 m/s | 13 m/s |
+60 Hz guest, 90th percentiles:
 
-  Part of what remains is headless Chrome's uneven frame timing.
+| | Own car error | Other car error | Own car speed change | Other car speed change |
+|---|---|---|---|---|
+| Before: own car only, host uses the latest input | 0.31 m | 5.0 m | 2.5 m/s | 33 m/s |
+| Now | 0.01 m | 0.06 m | 0.6 m/s | 0.7 m/s |
+
+On a 144 Hz guest the numbers are about the same (other car speed change: 24 m/s before, 0.7 m/s now). Part of the smoothness gain comes from `FixedStepAccumulator.alpha`, which no longer clamps to 0 after a step that ran early, so drawn motion doesn't stall for a frame. That also helps the host's own drawing.

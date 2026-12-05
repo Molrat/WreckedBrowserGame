@@ -22,8 +22,10 @@ export class FixedStepAccumulator {
     return steps;
   }
 
-  // How far the clock is between the last step and the next one, 0..1.
+  // How far the clock is between the last step and the next one, 0..1. Just below 0 right after a step
+  // that the slack let run early: clamping that to 0 would make drawn motion stall for a frame, which shows
+  // on displays faster than 60 Hz.
   get alpha(): number {
-    return Math.min(1, Math.max(0, this.accumulated / this.stepSeconds));
+    return Math.min(1, Math.max(-this.slackSeconds / this.stepSeconds, this.accumulated / this.stepSeconds));
   }
 }

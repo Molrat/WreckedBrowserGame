@@ -26,12 +26,12 @@ All messages are JSON over one WebSocket per page. Types: [src/protocol/relay/](
 | Client → host (`ClientToHost`) | Host does |
 |--------------------------------|-----------|
 | `command { command }` | Applies the `SessionCommand` if `isCommandAllowed`: a client may join as itself and ready, leave, disconnect or reconnect **its own** seats; nothing else |
-| `input { seq, inputs: PackedSeatPad[] }` | Unpacks each pad (`padPacking.ts`: `[buttons bitmask, left x, left y, right x, right y, L2, R2]`, about 15 characters instead of 400; anything else is dropped) and stores it for that client's own seats; `SessionSeatRouter` feeds them to the game, and remembers `seq` as that client's input ack. During a match sent every simulation step (60 per second at most); otherwise when it changes and at least every 0.25 s |
+| `input { seq, inputs: PackedSeatPad[] }` | Unpacks each pad (`padPacking.ts`: `[buttons bitmask, left x, left y, right x, right y, L2, R2]`, about 15 characters instead of 400; anything else is dropped) and queues it for that client's own seats (`RemoteInputStore`). Before every simulation step `SessionSeatRouter` takes each client's next input and feeds it to the game; the `seq` in use is that client's input ack. During a match the client sends exactly one per simulation step of its own (60 per second); otherwise when it changes and at least every 0.25 s. See [prediction.md](prediction.md) |
 
 | Host → client (`HostToClient`) | Client does |
 |--------------------------------|-------------|
 | `session { session }` | Replaces its copy of the session state (seats, phase, settings). Sent with a snapshot when it changed since the last one |
-| `snapshot { snapshot, inputAcks }` | `applySnapshot` into its copy of the game state, then hands `events` to the game's sounds and effects. `inputAcks`: per client, the last input `seq` the host had when it took the snapshot (for prediction). 20 per second |
+| `snapshot { snapshot, inputAcks, seats }` | `applySnapshot` into its copy of the game state, then hands `events` to the game's sounds and effects. For prediction: `inputAcks`, per client the `seq` of the input in use when the host took the snapshot; `seats`, every seat's input in use (`{ seatId, pad, connected }`, the pad packed as above). 20 per second |
 
 A `StateSnapshot` carries only what changed since the previous one, down to single fields:
 

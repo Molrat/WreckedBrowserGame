@@ -55,8 +55,9 @@ describe('online play through the relay', () => {
     expect(host.session.settings.mode).toBe('a');
     const pad = { ...createNeutralGamepad('x'), cross: true };
     clientLink.send({ type: 'toHost', payload: { type: 'input', seq: 1, inputs: [{ seatId: 'c1-1', pad: packPad(pad) }, { seatId: 'someone-else', pad: packPad(pad) }] } });
-    await until(() => remote.get('c1-1') !== undefined);
+    await until(() => { remote.nextStep(); return remote.get('c1-1') !== undefined; });
     expect(remote.get('c1-1')?.cross).toBe(true);
+    expect(remote.inputAcks.c1).toBe(1);
     expect(remote.get('someone-else')).toBeUndefined();
     network.afterFrame([], 0.1);
     await until(() => received.some(m => m.type === 'session' && m.session.seats.length === 1));
