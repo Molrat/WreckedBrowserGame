@@ -27,4 +27,10 @@ describe('FixedStepAccumulator', () => {
     clock.advance(0.05);
     expect(clock.alpha).toBeCloseTo(0.5);
   });
+
+  it('reports a step the slack let run early as just before 0, so drawn motion does not stall', () => {
+    const clock = new FixedStepAccumulator(0.1, 5, 0.02);
+    expect(clock.advance(0.09)).toBe(1);
+    expect(clock.alpha).toBeCloseTo(-0.1);
+  });
 });

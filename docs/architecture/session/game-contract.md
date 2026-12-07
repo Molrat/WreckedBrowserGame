@@ -9,6 +9,7 @@ A game exports one `GameDefinition` ([GameDefinition.ts](../../../src/session/co
 | `joinPolicy` | When someone who joins a running match plays: `'immediate'`, `'nextRound'` or `'nextMatch'`. Until then they spectate |
 | `settings` | Game settings the lobby shows. Each has a `key`, a `label` and a list of `options`; values reach `createState` by key |
 | `seatColors` | One colour per seat, at least `maxPlayers`. Seat `colorIndex` indexes this list |
+| `otherSeatPrediction` | Optional. How an online client's prediction drives other players between snapshots: `'repeatInput'` (default: keep the input the host last used, for games where players hold controls) or `'neutralInput'` (let go of every control, for games where players mostly tap). See [prediction.md](../networking/prediction.md) |
 | `create(context)` | Builds the `GameInstance` once per page, with the render APIs in `context` |
 
 ## GameInstance
