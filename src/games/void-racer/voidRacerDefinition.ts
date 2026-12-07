@@ -9,7 +9,7 @@ export const voidRacerDefinition: GameDefinition<GameState, GameEvent> = {
   id: 'void-racer',
   title: 'Void Racer',
   minPlayers: 1,
-  maxPlayers: 4,
+  maxPlayers: 8,   // locally, as many as the browser has controllers for
   joinPolicy: 'nextRound',
   settings: [{
     key: 'carouselEnabled',

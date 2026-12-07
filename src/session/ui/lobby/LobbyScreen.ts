@@ -8,6 +8,7 @@ import { neonText } from '@/session/ui/neonText';
 import { SESSION_STYLE } from '@/session/ui/sessionStyle';
 
 const GAP = 20;
+const SEATS_PER_ROW = 4;
 
 // The lobby every game shares: player slots, game settings, the game's controls, and what happens next.
 export class LobbyScreen implements ISessionScreen {
@@ -30,14 +31,19 @@ export class LobbyScreen implements ISessionScreen {
 
   private drawSeats(view: SessionView, draw: IScreenRenderAPI, w: number, h: number): void {
     const n = view.maxPlayers;
-    const cardW = Math.min(240, (w - GAP * (n + 1)) / n);
-    const cardH = Math.min(190, h * 0.3);
-    const left = (w - (n * cardW + (n - 1) * GAP)) / 2;
+    // Up to 4 seats in a row; more wrap to a second row in the same height, above the settings.
+    const columns = Math.min(n, SEATS_PER_ROW);
+    const rows = Math.ceil(n / columns);
+    const cardW = Math.min(240, (w - GAP * (columns + 1)) / columns);
+    const cardH = rows === 1 ? Math.min(190, h * 0.3) : Math.min(150, (h * 0.32 - GAP * (rows - 1)) / rows);
     const top = h * 0.2;
     for (let slot = 0; slot < n; slot++) {
+      const row = Math.floor(slot / columns);
+      const inRow = Math.min(columns, n - row * columns);
+      const left = (w - (inRow * cardW + (inRow - 1) * GAP)) / 2;
       const seat = view.session.seats.find(s => s.colorIndex === slot);
       const color = view.seatColors[slot] ?? SESSION_STYLE.accent;
-      drawSeatCard(draw, seat, color, left + slot * (cardW + GAP), top, cardW, cardH);
+      drawSeatCard(draw, seat, color, left + (slot % columns) * (cardW + GAP), top + row * (cardH + GAP), cardW, cardH);
     }
   }
 }

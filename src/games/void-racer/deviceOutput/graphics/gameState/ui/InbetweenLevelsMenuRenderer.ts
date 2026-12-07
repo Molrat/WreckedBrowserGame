@@ -28,7 +28,8 @@ export class InbetweenLevelsMenuRenderer implements IScreenRenderer {
     const colTotal  = width * 0.62;
     const colReady  = width * 0.82;
     const startY = 130;
-    const rowHeight = 60;
+    // Up to 8 players: rows shrink when the screen is too short for them.
+    const rowHeight = Math.min(60, (height - 30 - startY) / (players.length + 0.5));
 
     // Header row
     const headerY = startY;
