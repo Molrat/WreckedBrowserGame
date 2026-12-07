@@ -88,7 +88,7 @@ A game gives the session one `GameDefinition` and builds its parts in a `GameIns
 ```ts
 // voidRacerDefinition.ts
 export const voidRacerDefinition: GameDefinition<GameState, GameEvent> = {
-  id: 'void-racer', title: 'Void Racer', minPlayers: 1, maxPlayers: 4,
+  id: 'void-racer', title: 'Void Racer', minPlayers: 1, maxPlayers: 8,
   joinPolicy: 'nextRound',
   settings: [{ key: 'carouselEnabled', label: 'Carousel platforms', options: [/* Off, On */], defaultIndex: 0 }],
   seatColors: PLAYER_COLOR_PALETTE.map(([color]) => color),

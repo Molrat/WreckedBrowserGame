@@ -36,7 +36,8 @@ export class EndOfGameMenuRenderer implements IScreenRenderer {
     const colTotal  = width * 0.73;
     const colReady  = width * 0.87;
     const startY = 165;
-    const rowHeight = 55;
+    // Up to 8 players: rows shrink when the screen is too short for them (the footer sits at height - 40).
+    const rowHeight = Math.min(55, (height - 80 - startY) / (players.length + 0.5));
     const maxRounds = Math.max(...sortedPlayers.map(p => p.roundScores.length), 0);
 
     // Header
